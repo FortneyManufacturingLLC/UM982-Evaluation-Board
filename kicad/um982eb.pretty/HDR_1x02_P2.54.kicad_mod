@@ -14,6 +14,6 @@
   (fp_line (start 2.7 -1.5) (end 2.7 1.5) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "78b59d45-f4c2-4cc7-9007-ef1892f2f82a"))
   (fp_line (start 2.7 1.5) (end -2.7 1.5) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "63426947-dd3c-4e7a-8cfa-cb510a3d555b"))
   (fp_line (start -2.7 1.5) (end -2.7 -1.5) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "f3ceb6b5-d1cc-4e91-bdae-6f02305c3f30"))
-  (pad "1" thru_hole rect (at -1.27 0) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "45653f1b-64bb-428a-a35c-e10471e3ae79"))
-  (pad "2" thru_hole circle (at 1.27 0) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "67b65c60-33af-4a42-b735-363428648d28"))
+  (pad "1" thru_hole rect (at 1.27 0) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "45653f1b-64bb-428a-a35c-e10471e3ae79"))
+  (pad "2" thru_hole circle (at -1.27 0) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "67b65c60-33af-4a42-b735-363428648d28"))
 )

@@ -1,0 +1,17 @@
+UM982 Evaluation Board
+Copyright (c) 2026 Fortney Manufacturing LLC
+
+This repository is an unofficial community reconstruction of the Unicore
+UM982eb evaluation board. It is not affiliated with, sponsored by, or endorsed
+by Unicore Communications, Inc.
+
+Original work in this repository (KiCad reconstruction, footprints, 3D models,
+drawings, renders and documentation) is Copyright (c) 2026 Fortney Manufacturing
+LLC and is licensed as described in README.md and the files in LICENSES/.
+
+Portions of the KiCad symbol and footprint libraries are derived from the
+official KiCad libraries, Copyright KiCad contributors, used under their
+applicable license terms. See THIRD_PARTY_NOTICES.md.
+
+Unicore, UM982, UM982eb and related marks are trademarks of Unicore
+Communications, Inc. No trademark rights are granted by this repository.

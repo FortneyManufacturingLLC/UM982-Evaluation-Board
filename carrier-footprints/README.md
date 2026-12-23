@@ -1,58 +1,42 @@
 # UM982eb carrier footprints
 
-Footprints for placing an off-the-shelf Unicore UM982eb on a larger carrier PCB.
+Footprints for placing an off-the-shelf Unicore UM982eb on a carrier board.
 
-**Library folder:** `UM982EB_Carrier.pretty/`
-**Origin:** centre of the UM982eb board = (35.54, 22.735) mm from its top-left corner.
-**View:** top view, mm, X → right, Y → down (footprint local Y is flipped in KiCad; coordinates below are evaluated/tested in KiCad 9).
+Library: `UM982EB_Carrier.pretty/`
+Origin: centre of the UM982eb board = (35.54, 22.735) mm from its top-left corner.
 
 | Footprint | Description |
 |---|---|
-| `UM982EB_Holes_Outer4` | 4 outer corner holes X1–X4, NPTH ⌀3.4 mm drill. Eval-board outline on Silk/Fab/Courtyard. |
-| `UM982EB_Holes_Inner4` | 4 inner holes X5–X8, NPTH ⌀2.5 mm drill. **Photo-estimated positions.** |
-| `UM982EB_Holes_All8` | All 8 holes combined (outer ⌀3.4 mm + inner ⌀2.5 mm). |
-| `UM982EB_Carrier_StandIn` | Everything above + U1 (21×16 mm), J6 header zone, J5/J7 MMCX locations on Fab. Mechanical stand-in/keepout aid. |
+| `UM982EB_Holes_Outer4` | X1–X4 corner holes, NPTH Ø3.4 mm |
+| `UM982EB_Holes_Inner4` | X5–X8 inner holes, NPTH Ø2.5 mm |
+| `UM982EB_Holes_Medium4` | X9–X12 medium holes, NPTH Ø2.0 mm |
+| `UM982EB_Holes_All8` | X1–X8 combined |
+| `UM982EB_Holes_All12` | X1–X12 combined |
+| `UM982EB_Carrier_StandIn` | all 12 holes plus eval-board outline, U1, J6 and J5/J7 markers on Fab |
 
 ## Hole coordinates
 
-Coordinates are mm from the eval board's top-left corner.
+Millimetres from the eval board's top-left corner.
 
-| Hole | Type | Drill | X | Y | Confidence |
+| Hole | Group | Drill | X | Y | Source |
 |---|---|---|---|---|---|
-| X1 | outer | 3.4 mm | 3.32 | 5.61 | exact from vector drawing |
-| X2 | outer | 3.4 mm | 67.79 | 5.61 | exact |
-| X3 | outer | 3.4 mm | 3.32 | 39.88 | exact |
-| X4 | outer | 3.4 mm | 67.79 | 39.88 | exact |
-| X5 | inner | 2.5 mm | 10.20 | 4.70 | photo-estimated (±0.5–1 mm) |
-| X6 | inner | 2.5 mm | 56.10 | 4.70 | photo-estimated |
-| X7 | inner | 2.5 mm | 10.20 | 40.40 | photo-estimated |
-| X8 | inner | 2.5 mm | 56.10 | 40.40 | photo-estimated |
+| X1 | outer | 3.4 mm | 3.32 | 5.61 | official vector drawing |
+| X2 | outer | 3.4 mm | 67.79 | 5.61 | official vector drawing |
+| X3 | outer | 3.4 mm | 3.32 | 39.88 | official vector drawing |
+| X4 | outer | 3.4 mm | 67.79 | 39.88 | official vector drawing |
+| X5 | inner | 2.5 mm | 10.06 | 4.70 | measured from manual top photo |
+| X6 | inner | 2.5 mm | 56.02 | 4.72 | measured from manual top photo |
+| X7 | inner | 2.5 mm | 10.17 | 40.78 | measured from manual top photo |
+| X8 | inner | 2.5 mm | 56.04 | 40.80 | measured from manual top photo |
+| X9 | medium | 2.0 mm | 10.06 | 8.73 | measured from manual top photo |
+| X10 | medium | 2.0 mm | 56.00 | 8.75 | measured from manual top photo |
+| X11 | medium | 2.0 mm | 10.17 | 36.78 | measured from manual top photo |
+| X12 | medium | 2.0 mm | 56.06 | 36.74 | measured from manual top photo |
 
-Relative to the footprint origin (board centre):
+## Notes
 
-| Hole | dx | dy |
-|---|---|---|
-| X1 | −32.22 | −17.125 |
-| X2 | +32.25 | −17.125 |
-| X3 | −32.22 | +17.145 |
-| X4 | +32.25 | +17.145 |
-| X5 | −25.34 | −18.035 |
-| X6 | +20.56 | −18.035 |
-| X7 | −25.34 | +17.665 |
-| X8 | +20.56 | +17.665 |
-
-## Usage
-
-1. In KiCad: *Preferences → Manage Footprint Libraries → Project Specific Libraries* → add `UM982EB_Carrier.pretty` (nickname e.g. `UM982EB_Carrier`).
-2. Place the desired footprint on your carrier. Either place your own M3/standoff holes separately and use the footprint as a guide, or keep the NPTH holes as the carrier mounting holes.
-3. Layout reference: eval-board outline **71.08 × 45.47 mm**, corner radius **2.54 mm**; UM982 module centre at (33.12, 22.73) mm; J6 right-angle 2×14 2.0 mm header along the right edge at X ≈ 67→69 mm, Y ≈ 9.7→35.7 mm; J5/J7 antenna MMCX at (4.33, 13.48) and (4.33, 30.48).
-
-## Verify on the physical board before fabricating a carrier
-
-- Actual outer/inner hole diameters — we modelled 3.4 mm / 2.5 mm from photos + standard M3 clearance; the official line drawing only gives centres.
-- Inner-hole positions (X5–X8) — photo estimated, not on the official drawing.
-- J6 body overhang/height and pin-1 side — schematic pin map is verified, physical orientation should be buzzed out.
-- Antenna connector style & heights (official MMCX; HZWL clones use U.FL).
-- Tallest bottom-side parts (BT1 coin cell, MMCX bodies, J6 body) to set standoff height and keepouts.
-
-See `../images/carrier_reference.png` for the annotated drawing.
+- Add `UM982EB_Carrier.pretty` to your KiCad project footprint libraries and place the footprint you need. More than one may overlap if placed at the same origin; pick the one that matches your carrier.
+- Holes are NPTH on the carrier. If you only want a placement/keepout guide, use `UM982EB_Carrier_StandIn` or delete the holes.
+- Eval board outline: 71.08 × 45.47 mm, R2.54 corners. U1 centre (33.12, 22.73). J6 pads at X ≈ 67.0 / 69.0, Y ≈ 9.7…35.7. J5/J7 at (4.33, 13.48) and (4.33, 30.48).
+- Verify hole sizes, inner/medium positions, J6 body overhang and pin-1 side, connector heights and standoff height against the physical board before fabrication.
+- The eval board also has three small bare-copper fiducial dots near corners: (6.14, 1.22), (65.98, 1.30), (6.32, 43.57). They are represented in the KiCad board as bare pads, not in these carrier hole footprints.
