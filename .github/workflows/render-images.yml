@@ -1,0 +1,32 @@
+name: Render board images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'kicad/**'
+      - 'carrier-footprints/**'
+      - 'reports/um982eb_3d.step'
+      - '.github/scripts/**'
+      - '.github/workflows/render-images.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  images:
+    uses: FortneyManufacturingLLC/.github/.github/workflows/pcb-renders.yml@main
+    with:
+      board: kicad/um982eb.kicad_pcb
+      images-dir: images
+      prefix: 3d
+      width: 2200
+      height: 1400
+      rotate: "-24,-14,18"
+      zoom: "0.86"
+      render-2d: true
+      pcb-prefix: pcb
+      extra-command: "python3 .github/scripts/render_um982_images.py"
+      commit: true
+      commit-message: "Update generated board images"

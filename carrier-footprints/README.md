@@ -8,12 +8,26 @@ Origin: centre of the UM982eb board = (35.54, 22.735) mm from its top-left corne
 
 | Footprint | Description |
 |---|---|
+| `UM982EB_Carrier_FemaleHeader` | **Recommended default mount.** All 12 holes (outer X1–X4 as plated solder-in standoff pads), 4× 7.6 mm solder-in threaded standoffs, 2×14 2.0 mm female header for J6, outline/markers and 3D models |
+| `UM982EB_Carrier_DirectSolder` | Direct-solder mount: all 12 holes (outer X1–X4 as plated standoff pads), 4× 2.5 mm solder-in standoffs, 28 plated through-holes for soldering the eval-board J6 pins, outline/markers and 3D models |
+| `UM982EB_Carrier_StandIn` | Hole-only mechanical stand-in: all 12 NPTH holes plus eval-board outline, U1, J6 and J5/J7 markers on Fab (use your own standoffs) |
 | `UM982EB_Holes_Outer4` | X1–X4 corner holes, NPTH Ø3.4 mm |
 | `UM982EB_Holes_Inner4` | X5–X8 inner holes, NPTH Ø2.5 mm |
 | `UM982EB_Holes_Medium4` | X9–X12 medium holes, NPTH Ø2.0 mm |
 | `UM982EB_Holes_All8` | X1–X8 combined |
 | `UM982EB_Holes_All12` | X1–X12 combined |
-| `UM982EB_Carrier_StandIn` | all 12 holes plus eval-board outline, U1, J6 and J5/J7 markers on Fab |
+
+## Mounting options
+
+- **Female header + standoffs** (`UM982EB_Carrier_FemaleHeader`): the carrier has the 2×14 2.0 mm female socket for the eval-board J6 header and four solder-in hex standoffs. Standoff height is 7.6 mm, sized for the KiCad `PinSocket_2x14_P2.00mm_Vertical` model mated with the eval-board J6 header.
+- **Direct solder + standoffs** (`UM982EB_Carrier_DirectSolder`): the carrier has 28 plated through-holes on the J6 pin grid; the eval-board J6 pins pass through and solder directly into the carrier. Standoff height is 2.5 mm so the pins protrude below the 1.6 mm carrier for solder fillets.
+- **Own standoffs** (`UM982EB_Carrier_StandIn`, `UM982EB_Holes_*`): hole-only footprints with NPTH holes matching the eval board.
+
+In both mount footprints, outer holes X1–X4 are plated Ø3.4 mm holes with 5.5 mm solder pads for the standoff flanges; inner X5–X8 and medium X9–X12 holes remain NPTH. The female-header footprints include 28 plated pads on the J6 grid (drill 0.8 mm, pad 1.35 mm); the direct-solder footprint uses 1.0 mm drill / 1.8 mm pads.
+
+The standoff 3D models are in `carrier-footprints/3d/` (`solder_in_standoff_7p6mm.step`, `solder_in_standoff_2p5mm.step`). The footprints reference them as `${KIPRJMOD}/3d/...`, so copy `carrier-footprints/3d/` into your KiCad project as `3d/` (or adjust the model path) to see them in 3D. The female header model references KiCad's standard `${KICAD9_3DMODEL_DIR}` library.
+
+Verify stack height, header mating depth, pad sizes and standoff body dimensions against the physical parts before ordering a carrier. `images/carrier_footprint_3d.png`, `images/carrier_mounted_3d.png` and `images/carrier_direct_solder_3d.png` show the demo carrier examples.
 
 ## Hole coordinates
 
