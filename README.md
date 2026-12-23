@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # UM982 Evaluation Board
 
 Unofficial KiCad reconstruction of the Unicore UM982eb evaluation board — the carrier board for the Unicore UM982 dual-antenna RTK GNSS module.
@@ -60,7 +61,7 @@ See `docs/REFERENCES.md`.
 
 ## Licensing
 
-Copyright (c) 2026 Fortney Manufacturing LLC. See `NOTICE` and `THIRD_PARTY_NOTICES.md`.
+Copyright (c) 2026 Fortney Manufacturing LLC. See `NOTICE`, `THIRD_PARTY_NOTICES.md` and `GOVERNANCE.md`.
 
 | Material | License |
 |---|---|
@@ -69,8 +70,8 @@ Copyright (c) 2026 Fortney Manufacturing LLC. See `NOTICE` and `THIRD_PARTY_NOTI
 | Documentation: `README.md`, `docs/`, `manufacturing/`, `carrier-footprints/README.md` | CC-BY-SA-4.0 (`LICENSES/CC-BY-SA-4.0.txt`) |
 | Names, logos and trademarks | All rights reserved (`TRADEMARKS.md`) |
 
-Commercial licensing of Fortney Manufacturing LLC contributions is available separately; see `COMMERCIAL_LICENSING.md`. Contributions require a company-approved CLA; see `CONTRIBUTING.md`.
+This is an unofficial reconstruction based on Unicore's published reference design. The licenses above cover Fortney Manufacturing LLC's original reconstruction work only; they do not grant rights to Unicore's design, documentation or trademarks. No alternative commercial license is currently offered — see `COMMERCIAL_LICENSING.md`. See the company policy at https://github.com/FortneyManufacturingLLC/governance#readme.
 
-These licensing choices are guided by Fortney Manufacturing LLC's [Open Source, Community Stewardship & Intellectual Property Policy](https://github.com/FortneyManufacturingLLC/governance#readme), which explains how we choose licenses, handle contributions, and offer alternative commercial licensing.
+These licensing choices are guided by Fortney Manufacturing LLC's [Open Source, Community Stewardship & Intellectual Property Policy](https://github.com/FortneyManufacturingLLC/governance#readme), which explains how we choose licenses, handle contributions and steward community projects.
 
-This is an unofficial reconstruction and is not affiliated with or endorsed by Unicore Communications. Unicore, UM982 and UM982eb are trademarks of Unicore Communications, Inc. Official Unicore manuals are not redistributed in this repository.
+This repository is not affiliated with or endorsed by Unicore Communications. Unicore, UM982 and UM982eb are trademarks of Unicore Communications, Inc. Official Unicore manuals are not redistributed here.

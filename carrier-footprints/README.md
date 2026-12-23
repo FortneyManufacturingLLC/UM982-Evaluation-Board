@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # UM982eb carrier footprints
 
 Footprints for placing an off-the-shelf Unicore UM982eb on a carrier board.

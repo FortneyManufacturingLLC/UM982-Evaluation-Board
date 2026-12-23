@@ -27,4 +27,6 @@
 ## Ownership and approvals
 
 - Company-owned work is attributed to Fortney Manufacturing LLC.
-- Before relicensing or commercially distributing this repository, confirm with the owner whether the reconstruction contains any Unicore-owned design rights beyond the license granted to Fortney Manufacturing LLC, and whether a commercial license from Unicore is needed.
+- This project is a reconstruction of a third-party (Unicore) reference design, not a first-party Fortney Manufacturing hardware platform. Fortney Manufacturing holds rights only in its original reconstruction work.
+- No alternative commercial license is offered for this repository; see `COMMERCIAL_LICENSING.md`. Any commercial licensing would require permission from the relevant rights holders where applicable and owner approval.
+- Commercial users should independently confirm whether permission from Unicore is required for their intended use.

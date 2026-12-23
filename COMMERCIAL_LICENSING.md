@@ -1,10 +1,9 @@
 # Commercial Licensing
 
-Fortney Manufacturing LLC offers alternative commercial licenses for its original work in this repository (reconstructed KiCad files, carrier footprints, 3D models, drawings and documentation) under separate terms.
+No alternative commercial license is currently offered for this repository.
 
-This dual-licensing offer applies only to intellectual property owned by Fortney Manufacturing LLC. It does not include or sublicense:
+The KiCad reconstruction is based on the Unicore UM982eb reference design published in Unicore's manual. Fortney Manufacturing LLC holds rights only in its original reconstruction work (drawings, CAD files, footprints and documentation) and does not possess rights to Unicore's underlying circuit design, documentation or trademarks. Under the company's Open Source, Community Stewardship & IP Policy, commercial licensing must not be offered for rights Fortney Manufacturing does not hold.
 
-- Unicore Communications, Inc. circuit designs, reference designs, manuals, firmware or trademarks;
-- third-party library assets, which remain under their own licenses (see `THIRD_PARTY_NOTICES.md`).
+Any future commercial licensing arrangement would require appropriate permission from the relevant rights holders (including Unicore where applicable) and approval from the repository owner. Until then, use is governed by the open-source licenses listed in `README.md` and `NOTICE`.
 
-Please contact Fortney Manufacturing LLC before using this repository in a proprietary product or redistributing it under non-open-source terms.
+See the company policy: https://github.com/FortneyManufacturingLLC/governance#readme

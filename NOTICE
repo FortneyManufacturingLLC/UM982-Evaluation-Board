@@ -8,6 +8,9 @@ by Unicore Communications, Inc.
 Original work in this repository (KiCad reconstruction, footprints, 3D models,
 drawings, renders and documentation) is Copyright (c) 2026 Fortney Manufacturing
 LLC and is licensed as described in README.md and the files in LICENSES/.
+The underlying circuit design is based on Unicore's published UM982eb reference
+design and is not owned by Fortney Manufacturing LLC. No alternative commercial
+license is currently offered (see COMMERCIAL_LICENSING.md).
 
 Portions of the KiCad symbol and footprint libraries are derived from the
 official KiCad libraries, Copyright KiCad contributors, used under their
