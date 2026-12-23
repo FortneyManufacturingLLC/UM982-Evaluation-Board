@@ -121,10 +121,10 @@ def make_demo_project(tmp: Path, mode: str, mounted: bool):
 
     text("UM982EB CARRIER EXAMPLE", 48.0, 4.6, size=1.9, thick=0.28)
     if mode == "female":
-        sub = "with 7.6 mm standoffs + 2x14 female header"
+        sub = "71.08 x 45.47 mm  |  LCSC C5221846 SMT standoffs + C22436146 2x14 female"
     else:
-        sub = "with 2.5 mm standoffs + direct-solder J6 holes"
-    text("eval board mounting footprint 71.08 x 45.47 mm - " + sub, 48.0, 62.5, size=1.15, thick=0.18)
+        sub = "71.08 x 45.47 mm  |  LCSC C5301783 SMT standoffs + direct-solder J6 holes"
+    text(sub, 48.0, 62.5, size=1.05, thick=0.16)
     if mounted:
         em = load_fp(lib, "EvalModel"); board.Add(em); em.SetPosition(mm(48.0, 33.0))
     out = proj / "carrier_demo.kicad_pcb"

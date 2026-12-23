@@ -3,6 +3,8 @@
 
 Snapshot: 2026-12-23. LCSC prices, stock and minimum order quantities change daily; verify before ordering. Part-level suggestions are in [`lcsc_bom.csv`](lcsc_bom.csv).
 
+> **Evaluation board is reference-only.** The UM982eb KiCad board/BOM is a reconstruction of the real Unicore UM982eb; its components and footprints are **not** being changed for cost. The tables above/below are sourcing notes only. The carrier hardware below is the exception: carrier footprints/configurator use the cheap LCSC headers and SMT standoffs.
+
 ## Coverage
 
 - BOM rows: 223 total, 183 populated, 40 DNP.
@@ -49,7 +51,7 @@ In other words: **~$10.2 of the ~$11.75 LCSC subtotal is just U4, U2/U5, U3, the
 | RF ESD PESD5V0F1BL | 2 | C3001950 `PESD5V0F1BL` UMW | $0.0262 @20 | Safer drop-in if generic ESD is not verified |
 | SMF5.0A TVS | 4 | C2857263 `SMF5.0A` JSMSEMI | $0.0186 @50 | SOD-123FL; C193402 MDD is $0.0283 @20 |
 | D64 charging diode | 1 | C55191590 `BAT54H` YFW SOD-323 | $0.0108 @50 | Schottky candidate; verify forward-drop/charge behavior |
-| J6 2x14 2 mm male header | 1 | C56596886 `YXY-PZ2.0-2X14PIN-DIP` | $0.0982 @5 | Same 2.0 mm 2x14 THT footprint; verify pin length/mating height. C27985173 `HC-PZ200-8.7L-2x14PZ` is $0.1302 and has much higher stock (4745 vs 465) |
+| J6 2x14 2 mm male header (reference board note) | 1 | C56596886 `YXY-PZ2.0-2X14PIN-DIP` | $0.0982 @5 | Same 2.0 mm 2x14 THT footprint; stock 465 is plenty for prototyping; verify pin length/mating height. Carrier uses this cheap header (2x14). |
 | 68nH 0603 inductor | 2 | C98082 `LQW18AN68NJ00D` | $0.0465 @10 | Same 0603 |
 | 22uH / 2.2uH inductors | 2 / 1 | C98013 `LQH32CN220K23L` / C92980 `CBC3225T2R2MR` | $0.1371 / $0.1062 @5 | Both are 1210 size, not the current L_1206 footprint; 2.2uH has only 5 in stock — find an alternate |
 
@@ -62,24 +64,27 @@ In other words: **~$10.2 of the ~$11.75 LCSC subtotal is just U4, U2/U5, U3, the
 5. **Replace MBR120LSFT1G ×3 ($0.48).** A generic 20 V 1 A SOD-123/SOD-123FL Schottky (for example Shikues MBR120LSF C130880 is $0.0448 @10 in SOD-123) can save **~$0.3–0.4/board**; verify package/pad fit and thermal/Vf.
 6. **Switch L1/L3/L5 to a 1210 footprint** if using the LCSC 1210 parts above; also solves availability better than the original unspecified 1206 inductor. Verify saturation current/ESR and find a cheaper 2.2 µH part with stock >5.
 
-## Carrier hardware (standoffs and headers)
+## Carrier hardware (standoffs and headers) — implemented
 
-| Item | LCSC option | Price | Notes |
-|---|---|---|---|
-| Female header 2x14 2.0 mm, 6.35 mm high | C41376152 `HC-PM200-6.35H-2x14PZ` | $0.271 @7 | Stock 2478; taller body changes stack height |
-| Female header 2x14 2.0 mm, 4.3 mm high | C22436146 `HC-PM200-4.3H-2x14PZ` | $0.2925 @7 | Stock 1862; closer to low-profile standard |
-| Male header 2x14 2.0 mm | C56596886 / C27985173 | $0.098 / $0.130 | See J6 note above |
-| SMT M3 threaded standoff L2+1.53 | C5301780 `SMTSOM320BTR` | $0.0701 @5 | YIYUAN; tin-plated copper; 5.56 mm body, 1.53 mm locating boss |
-| SMT M3 threaded standoff L3+1.53 | C5221843 `SMTSOM330BTR` | $0.0692 @5 | Cheapest height option |
-| SMT M3 threaded standoff L6+1.53 | C5221846 `SMTSOM360BTR` | $0.0915 @5 | Closest to current 7.6 mm if L is above-board height |
-| SMT M3 threaded standoff L8+1.53 | C5301772 `SMTSOM380BTR` | $0.1313 @5 | Closest to current 7.6 mm if L+1.53 is total height |
-| Hex M3 male-female standoff M3X5+4 | C551319 | $0.0373 @10 | Cheap, but needs screws/nuts and a carrier-land change |
+The carrier footprints/configurator now use these cheap LCSC parts:
 
-For the carrier, the biggest mechanical saving is to replace custom/imported **solder-in** standoffs with LCSC **SMT** standoffs (YIYUAN SMTSOM series). Four standoffs are only **~$0.28–0.53 per carrier**. That requires modifying the mount footprints: instead of a plated Ø3.4 mm through-hole, use an SMT land with the 1.53 mm locating hole/peg, and re-check the stack height against the actual female header. Current heights are 7.6 mm (female-header option) and 2.5 mm (direct-solder option); SMTSOM L6/L8 and L2/L3 are the closest available heights. If you want to keep the existing 7.6/2.5 mm models, a custom solder-in standoff remains, but it will cost many times more than the LCSC SMT parts.
+| Item | LCSC part | Price (qty break) | Notes |
+|---|---|---:|---|
+| J6 2x14 male header | C56596886 `YXY-PZ2.0-2X14PIN-DIP` | $0.0982 @5 | Stock 465; plenty for prototyping |
+| J6 2x10 male header | C56596882 `YXY-PZ2.0-2X10PIN-DIP` | $0.0701 @10 | Stock 4980 |
+| 2x14 female socket, 4.3 mm high | C22436146 `HC-PM200-4.3H-2x14PZ` | $0.2925 @7 | Stock 1862; verify 4.3 mm body engagement at 7.6 mm lift |
+| 2x10 female socket, 4.3 mm high | C22373861 `HC-PM200-4.3H-2x10PZ` | $0.2082 @29 | Stock 4002; verify 4.3 mm body engagement at 7.6 mm lift |
+| SMT standoff, female-header option | C5221846 `SMTSOM360BTR` | $0.0915 @5 | YIYUAN M3x5.56xL6+1.53 mm = 7.53 mm total; mounts on 6.0 mm SMD pad |
+| SMT standoff, direct-solder option | C5301783 `SMTSOM310BTR` | $0.0628 @5 | YIYUAN M3x5.56xL1+1.53 mm = 2.53 mm total; mounts on 6.0 mm SMD pad |
+| Optional hex M3 male-female standoff | C551319 `M3X5+4` | $0.0373 @10 | Cheap, but needs screws/nuts and a different carrier land |
+
+Four SMT standoffs cost **~$0.25–0.37 per carrier** (`C5221846` female-header option or `C5301783` direct-solder option). They are YIYUAN `SMTSOM` surface-mount threaded standoffs with a 5.56 mm body and a 1.53 mm threaded top/boss; total heights (7.53 mm / 2.53 mm) match the existing nominal 7.6 mm and 2.5 mm lifts almost exactly.
+
+The carrier footprints now use **6.0 mm SMD pads** (F.Cu/F.Mask/F.Paste) for standoffs instead of plated Ø3.4 mm through-holes, and the 3D models are `carrier-footprints/3d/smt_standoff_smtsom360btr.step` and `smt_standoff_smtsom310btr.step`. The earlier custom solder-in standoff models were removed.
 
 ## Source gaps / warnings
 
 - **UM982** and **MS621T-FL11E** are not listed on LCSC in this check. The UM982 module dominates total board cost; LCSC sourcing cannot reduce that. Keep it with a Unicore distributor and confirm whether a cheaper carrier/module variant (e.g. UM980/UM981) meets the use case.
 - MS621T is a rechargeable 3 V lithium cell; a generic CR1220 holder might be cheaper but would need charging-circuit changes and is not a drop-in.
-- Generic substitutes with changed land patterns or electrical roles (ESD5451N vs PESD5V0F1BL, BAT54H as charging diode, SMT standoffs, 1210 inductors, U4/U2/U3 replacements) need verification before fabrication.
+- Generic substitutes with changed land patterns or electrical roles (ESD5451N vs PESD5V0F1BL, BAT54H as charging diode, 1210 inductors, U4/U2/U3 replacements) need verification before fabrication; these are notes only and were not applied to the reference evaluation board. The LCSC 4.3H carrier sockets differ in body height from the KiCad standard `PinSocket` 3D model; verify engagement with the 7.6 mm lift before ordering.
 - JLC/LCSC assembly pricing may differ from raw LCSC catalog prices and MOQs; this table is for relative cost-down planning.

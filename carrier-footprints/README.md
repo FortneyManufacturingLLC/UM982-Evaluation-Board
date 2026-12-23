@@ -6,10 +6,23 @@ Footprints for placing an off-the-shelf Unicore UM982eb on a carrier board.
 Library: `UM982EB_Carrier.pretty/`
 Origin: centre of the UM982eb board = (35.54, 22.735) mm from its top-left corner.
 
+Carrier hardware defaults to cheap, in-stock LCSC parts:
+
+| Function | LCSC part | Part | Price (qty break) |
+|---|---|---|---:|
+| J6 2x14 male header | `C56596886` | YXY-PZ2.0-2X14PIN-DIP | $0.0982 @5 (stock 465) |
+| J6 2x10 male header | `C56596882` | YXY-PZ2.0-2X10PIN-DIP | $0.0701 @10 (stock 4980) |
+| 2x14 female socket (4.3 mm) | `C22436146` | HC-PM200-4.3H-2x14PZ | $0.2925 @7 (stock 1862) |
+| 2x10 female socket (4.3 mm) | `C22373861` | HC-PM200-4.3H-2x10PZ | $0.2082 @29 (stock 4002) |
+| SMT standoff, female option | `C5221846` | SMTSOM360BTR M3x5.56xL6+1.53 mm (7.53 mm) | $0.0915 @5 (stock 3110) |
+| SMT standoff, direct-solder option | `C5301783` | SMTSOM310BTR M3x5.56xL1+1.53 mm (2.53 mm) | $0.0628 @5 (stock 4530) |
+
+The evaluation board itself is a reference reconstruction of the real Unicore UM982eb; its component list is intentionally not modified for cost. See `manufacturing/LCSC_SOURCING.md` for component notes.
+
 | Footprint | Description |
 |---|---|
-| `UM982EB_Carrier_FemaleHeader` | **Recommended default mount.** All 12 holes (outer X1–X4 as plated solder-in standoff pads), 4× 7.6 mm solder-in threaded standoffs, 2×14 2.0 mm female header for J6, outline/markers and 3D models |
-| `UM982EB_Carrier_DirectSolder` | Direct-solder mount: all 12 holes (outer X1–X4 as plated standoff pads), 4× 2.5 mm solder-in standoffs, 28 plated through-holes for soldering the eval-board J6 pins, outline/markers and 3D models |
+| `UM982EB_Carrier_FemaleHeader` | **Recommended default mount.** All 12 holes (outer X1–X4 as 6.0 mm SMD standoff pads), 4× LCSC C5221846 SMTSOM360BTR SMT threaded standoffs, LCSC C22436146 4.3 mm-high 2x14 2.0 mm female socket for J6, outline/markers and 3D models. Pairs with cheap LCSC male header C56596886 (2x14) or C56596882 (2x10). |
+| `UM982EB_Carrier_DirectSolder` | Direct-solder mount: all 12 holes (outer X1–X4 as 6.0 mm SMD standoff pads), 4× LCSC C5301783 SMTSOM310BTR SMT standoffs (2.53 mm), 28 plated through-holes for soldering the eval-board J6 pins directly (C56596886/C56596882 male header), outline/markers and 3D models |
 | `UM982EB_Carrier_StandIn` | Hole-only mechanical stand-in: all 12 NPTH holes plus eval-board outline, U1, J6 and J5/J7 markers on Fab (use your own standoffs) |
 | `UM982EB_Holes_Outer4` | X1–X4 corner holes, NPTH Ø3.4 mm |
 | `UM982EB_Holes_Inner4` | X5–X8 inner holes, NPTH Ø2.5 mm |
@@ -19,13 +32,13 @@ Origin: centre of the UM982eb board = (35.54, 22.735) mm from its top-left corne
 
 ## Mounting options
 
-- **Female header + standoffs** (`UM982EB_Carrier_FemaleHeader`): the carrier has the 2×14 2.0 mm female socket for the eval-board J6 header and four solder-in hex standoffs. Standoff height is 7.6 mm, sized for the KiCad `PinSocket_2x14_P2.00mm_Vertical` model mated with the eval-board J6 header.
-- **Direct solder + standoffs** (`UM982EB_Carrier_DirectSolder`): the carrier has 28 plated through-holes on the J6 pin grid; the eval-board J6 pins pass through and solder directly into the carrier. Standoff height is 2.5 mm so the pins protrude below the 1.6 mm carrier for solder fillets.
+- **Female header + SMT standoffs** (`UM982EB_Carrier_FemaleHeader`): the carrier has the LCSC C22436146 2×14 2.0 mm female socket for the eval-board J6 header and four LCSC C5221846 SMT threaded standoffs (7.53 mm). The viewer/mount lift stays at the nominal 7.6 mm; verify actual engagement with the 4.3 mm-high socket before fabrication.
+- **Direct solder + SMT standoffs** (`UM982EB_Carrier_DirectSolder`): the carrier has 28 plated through-holes on the J6 pin grid; the eval-board J6 pins pass through and solder directly into the carrier. LCSC C5301783 SMT standoffs (2.53 mm) give the 2.5 mm nominal lift and let the pins protrude below the 1.6 mm carrier for solder fillets.
 - **Own standoffs** (`UM982EB_Carrier_StandIn`, `UM982EB_Holes_*`): hole-only footprints with NPTH holes matching the eval board.
 
-In both mount footprints, outer holes X1–X4 are plated Ø3.4 mm holes with 5.5 mm solder pads for the standoff flanges; inner X5–X8 and medium X9–X12 holes remain NPTH. The female-header footprints include 28 plated pads on the J6 grid (drill 0.8 mm, pad 1.35 mm); the direct-solder footprint uses 1.0 mm drill / 1.8 mm pads.
+In both mount footprints, outer holes X1–X4 are **6.0 mm SMD pads** on F.Cu/F.Mask/F.Paste for the SMT standoff bases (no plated through-hole); inner X5–X8 and medium X9–X12 holes remain NPTH. The female-header footprint includes 28 plated pads on the J6 grid (drill 0.8 mm, pad 1.35 mm); the direct-solder footprint uses 1.0 mm drill / 1.8 mm pads. The male headers C56596886 (2x14) and C56596882 (2x10) fit the same 2.0 mm 2x14/2x10 grids.
 
-The standoff 3D models are in `carrier-footprints/3d/` (`solder_in_standoff_7p6mm.step`, `solder_in_standoff_2p5mm.step`). The footprints reference them as `${KIPRJMOD}/3d/...`, so copy `carrier-footprints/3d/` into your KiCad project as `3d/` (or adjust the model path) to see them in 3D. The female header model references KiCad's standard `${KICAD9_3DMODEL_DIR}` library.
+The LCSC SMT standoff 3D models are in `carrier-footprints/3d/` (`smt_standoff_smtsom360btr.step`, `smt_standoff_smtsom310btr.step`). The footprints reference them as `${KIPRJMOD}/3d/...`, so copy `carrier-footprints/3d/` into your KiCad project as `3d/` (or adjust the model path) to see them in 3D. The female socket 3D model references KiCad's standard `${KICAD9_3DMODEL_DIR}` library; the actual LCSC C22436146/C22373861 socket is 4.3 mm high, so verify the 3D model/lift against the physical part.
 
 Verify stack height, header mating depth, pad sizes and standoff body dimensions against the physical parts before ordering a carrier. `images/carrier_footprint_3d.png`, `images/carrier_mounted_3d.png` and `images/carrier_direct_solder_3d.png` show the demo carrier examples.
 
@@ -51,20 +64,19 @@ Millimetres from the eval board's top-left corner.
 ## Notes
 
 - Add `UM982EB_Carrier.pretty` to your KiCad project footprint libraries and place the footprint you need. More than one may overlap if placed at the same origin; pick the one that matches your carrier.
-- Holes are NPTH on the carrier. If you only want a placement/keepout guide, use `UM982EB_Carrier_StandIn` or delete the holes.
+- Holes are NPTH on the hole-only carrier footprints. In the two mount footprints, holes set to "standoff" become 6.0 mm SMD pads for LCSC SMTSOM SMT standoffs.
 - Eval board outline: 71.08 × 45.47 mm, R2.54 corners. U1 centre (33.12, 22.73). J6 pads at X ≈ 67.0 / 69.0, Y ≈ 9.7…35.7. J5/J7 at (4.33, 13.48) and (4.33, 30.48).
 - Verify hole sizes, inner/medium positions, J6 body overhang and pin-1 side, connector heights and standoff height against the physical board before fabrication.
 - The eval board also has three small bare-copper fiducial dots near corners: (6.14, 1.22), (65.98, 1.30), (6.32, 43.57). They are represented in the KiCad board as bare pads, not in these carrier hole footprints.
 
-## Generated configurator footprints (new)
+## Generated configurator footprints
 
 The live configurator generates a configured footprint from the selected options (324 combinations):
 
-- Mounting-hole groups X1-X4 / X5-X8 / X9-X12 each chosen as no hole, NPTH hole, or plated standoff pad with the real `solder_in_standoff_2p5mm.step` / `solder_in_standoff_7p6mm.step` model.
-- J6 interface: 2x14 or 2x10 female-header lift (7.6 mm, standard KiCad `PinSocket` STEP model) or direct-solder holes (2.5 mm).
+- Mounting-hole groups X1-X4 / X5-X8 / X9-X12 each chosen as no hole, NPTH hole, or 6.0 mm SMD standoff pad with the LCSC `smt_standoff_smtsom310btr.step` / `smt_standoff_smtsom360btr.step` model.
+- J6 interface: 2x14 or 2x10 female-header lift (nominal 7.6 mm, LCSC C22436146 / C22373861 4.3 mm-high sockets) or direct-solder holes (nominal 2.5 mm, LCSC C5301783 SMTSOM310BTR SMT standoffs). The 2x14/2x10 male pins use cheap LCSC C56596886 / C56596882 headers.
 - Direct-solder interfaces automatically add 3.8 mm NPTH through-holes at the J5/J7 antenna-connector positions (world/eval-board coordinates 4.33,13.48 and 4.33,30.48) so populated underside MMCX connectors clear the carrier.
 - Debug-port carrier option (J3/J4/J8/J9): no feature, eight plated pass-through holes (1.0 mm drill / 1.7 mm pad), or four 1x02 2.54 mm female standoffs mounted on the carrier (referencing the standard KiCad `PinSocket_1x02_P2.54mm_Vertical.step` model).
 - Generated footprint coordinates are relative to the eval-board centre; standoff models use `${KIPRJMOD}/3d/...` and chassis sockets use `${KICAD9_3DMODEL_DIR}`.
 
-The static example footprints in `UM982EB_Carrier.pretty/` are KiCad 9 reference footprints from the earlier carrier-board render; the configurator downloads are the richer generated variants. Regenerate the configurator library, detailed board GLB and viewer manifest with `python tools/generate_um982_viewer_assets.py` (see the top-level README).
-
+The static example footprints in `UM982EB_Carrier.pretty/` are KiCad 9 reference footprints from the carrier-board render; the configurator downloads are the richer generated variants. Regenerate the configurator library, detailed board GLB and viewer manifest with `python tools/generate_um982_viewer_assets.py` (see the top-level README).

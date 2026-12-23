@@ -67,7 +67,7 @@ README.
   - `dbg_ports`: `DBG0` or `DBG4` (all four debug headers)
   - example: `UM982EB-2x10CP-PPS11-DBG4`
 - **Carrier footprint** &mdash; `UM982EB-CAR-{interface}-{outer}-{inner}-{medium}-DBG{debug_iface}`
-  - `interface`: `F2x14`, `F2x10` (female standoff, 7.6 mm) or `H2x14`, `H2x10` (direct-solder holes, 2.5 mm)
+  - `interface`: `F2x14`, `F2x10` (LCSC female socket + 7.53 mm SMT standoffs) or `H2x14`, `H2x10` (direct-solder holes + 2.53 mm SMT standoffs)
   - hole codes for outer/inner/medium: `S` standoff, `H` hole (NPTH), `N` no hole
   - `debug_iface`: `DBGN` no holes, `DBGH` pass-through holes, `DBGF` female standoffs
   - example: `UM982EB-CAR-F2x14-S-H-H-DBGN`
