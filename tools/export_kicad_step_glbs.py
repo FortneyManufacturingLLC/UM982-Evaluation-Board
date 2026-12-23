@@ -11,7 +11,7 @@ Outputs (relative to the repository root):
   models/um982_header_variants.glb  2x10 centre male header overlay (J6_2x10)
   models/um982_carrier_hw.glb       LCSC SMT standoffs + 2x14/2x10 female sockets
                                     (LCSC C56596886/C56596882 male, C22436146/C22373861 female,
-                                     C5221845/C5301783 SMTSOM SMT standoffs)
+                                     C5301796/C49236535 SMTSOM SMT standoffs)
 
 The script writes temporary KiCad 8-format boards, calls ``kicad-cli pcb export
 glb``, then keeps only the named footprint nodes and packs the binary buffers
@@ -317,12 +317,13 @@ def main():
     cli = find_kicad_cli()
     paths = {k: model_path(v) for k, v in STD_MODELS.items()}
     standoff = {
-        # LCSC C5301783 SMTSOM310BTR (M3x5.56xL1+1.53 = 2.53 mm) and
-        # LCSC C5221845 SMTSOM350BTR (M3x5.56xL5+1.53 = 6.53 mm) SMT standoffs.
+        # LCSC C49236535 SMTSOM325BTR (M3x5.56xL2.5+1.53; 2.5 mm above board + 1.53 mm peg)
+        # and LCSC C5301796 SMTSOM365BTR (M3x5.56xL6.5+1.53; 6.5 mm above board + 1.53 mm peg).
+        # The +1.53 mm locating peg goes into the 4.22 mm NPTH hole in the carrier.
         # Female socket stack: 4.3 mm LCSC socket + 2.0 mm male header insulation = 6.3 mm;
-        # the 6.53 mm SMTSOM350BTR is the closest available LCSC SMT standoff.
-        "2p5": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom310btr.step"),
-        "7p6": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom350btr.step"),
+        # the 6.5 mm SMTSOM365BTR gives ~0.2 mm clearance.
+        "2p5": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom325btr.step"),
+        "7p6": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom365btr.step"),
     }
     with tempfile.TemporaryDirectory(prefix="um982-step-glb-") as td:
         work = Path(td)

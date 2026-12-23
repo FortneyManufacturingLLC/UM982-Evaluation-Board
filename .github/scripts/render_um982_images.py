@@ -57,7 +57,7 @@ def make_demo_project(tmp: Path, mode: str, mounted: bool):
 ''',
         encoding="utf-8",
     )
-    zoff = 6.53 if mode == "female" else 2.53
+    zoff = 6.5 if mode == "female" else 2.5
     (lib / "EvalModel.kicad_mod").write_text(
         f'''(footprint "EvalModel" (version 20241229) (generator "demo") (layer "F.Cu")
   (attr exclude_from_pos_files exclude_from_bom)
@@ -121,9 +121,9 @@ def make_demo_project(tmp: Path, mode: str, mounted: bool):
 
     text("UM982EB CARRIER EXAMPLE", 48.0, 4.6, size=1.9, thick=0.28)
     if mode == "female":
-        sub = "71.08 x 45.47 mm  |  LCSC C5221845 SMT standoffs + C22436146 2x14 female"
+        sub = "71.08 x 45.47 mm  |  LCSC C5301796 SMT standoffs + C22436146 2x14 female"
     else:
-        sub = "71.08 x 45.47 mm  |  LCSC C5301783 SMT standoffs + direct-solder J6 holes"
+        sub = "71.08 x 45.47 mm  |  LCSC C49236535 SMT standoffs + direct-solder J6 holes"
     text(sub, 48.0, 62.5, size=1.05, thick=0.16)
     if mounted:
         em = load_fp(lib, "EvalModel"); board.Add(em); em.SetPosition(mm(48.0, 33.0))
@@ -135,9 +135,9 @@ def make_demo_project(tmp: Path, mode: str, mounted: bool):
 def render(board_path: Path, out_png: Path):
     run([
         KICAD_CLI, "pcb", "render",
-        "--width", "2200", "--height", "1460",
+        "--width", "2200", "--height", "1400",
         "--side", "top", "--quality", "high", "--background", "opaque",
-        "--floor", "--perspective", "--rotate", "-24,-14,18", "--zoom", "0.80",
+        "--floor", "--perspective", "--rotate", "-51,0,-24", "--zoom", "0.84",
         "-o", str(out_png), str(board_path),
     ])
 

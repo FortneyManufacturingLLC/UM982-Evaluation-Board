@@ -10,7 +10,9 @@ on:
       - 'kicad/**'
       - 'carrier-footprints/**'
       - 'tools/export_um982eb_surfaces.py'
+      - 'tools/style_um982eb_glb.py'
       - 'tools/export_carrier_silk_strokes.py'
+      - '.github/scripts/render_um982_images.py'
       - 'tools/export_kicad_step_glbs.py'
       - 'tools/generate_um982_viewer_assets.py'
       - 'tools/capture_viewer_snapshots.py'
@@ -45,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y software-properties-common python3-pip \
+          sudo apt-get install -y software-properties-common python3-pip xvfb \
             libgl1-mesa-dri libegl1 libglx-mesa0
           sudo add-apt-repository -y ppa:kicad/kicad-9.0-releases
           sudo apt-get update
@@ -65,15 +67,26 @@ jobs:
           # Re-export the evaluation board GLB from the KiCad 9 project.
           kicad-cli pcb export glb --subst-models --force --no-dnp \
             -o models/um982eb.glb kicad/um982eb.kicad_pcb
-          # Real evaluation-board copper/mask/silkscreen/drill textures.
+          # Give the exported GLB proper component/substrate PBR colours.
+          python3 tools/style_um982eb_glb.py
+          # Real evaluation-board copper/mask/silkscreen/drill textures + plated barrels.
           python3 tools/export_um982eb_surfaces.py
           # Carrier silkscreen, STEP-backed carrier hardware, footprints and manifest.
           python3 tools/export_carrier_silk_strokes.py
           python3 tools/export_kicad_step_glbs.py
           python3 tools/generate_um982_viewer_assets.py
-          # Build the self-contained viewer and capture README images at 3/4 Top / 3/4 Bottom.
+          # Build the self-contained interactive viewer.
           python3 .hardware-viewer/tools/build_viewer.py viewer.json
-          python3 tools/capture_viewer_snapshots.py --html docs/index.html --images-dir images
+          # README PCB renders from KiCad 9's raytracer at the viewer's 3/4 angles.
+          xvfb-run -a kicad-cli pcb render --width 2200 --height 1400 --side top --quality high \
+            --background opaque --floor --perspective --rotate "-51,0,-24" --zoom 0.86 \
+            -o images/3d_top.png kicad/um982eb.kicad_pcb
+          xvfb-run -a kicad-cli pcb render --width 2200 --height 1400 --side bottom --quality high \
+            --background opaque --floor --perspective --rotate "51,0,156" --zoom 0.86 \
+            -o images/3d_bottom.png kicad/um982eb.kicad_pcb
+          xvfb-run -a python3 .github/scripts/render_um982_images.py
+          # Interactive configurator screenshot only (other README images are KiCad renders).
+          python3 tools/capture_viewer_snapshots.py --html docs/index.html --images-dir images --only interactive-viewer
 
       - name: Commit rebuilt artifacts
         run: |

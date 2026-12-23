@@ -25,7 +25,8 @@ The evaluation board itself is a reference reconstruction; its component notes a
 The evaluation board's actual KiCad copper, solder-mask openings and silkscreen layers are
 rendered onto `models/um982eb_surface.glb` with alpha-tested real drill cutouts (no painted
 black spots). The **3/4 Top** and **3/4 Bottom** views are the standard camera angles used for
-the README snapshots; dragging orbits smoothly under the board.
+the README snapshots; dragging orbits smoothly under the board. Both presets were nudged
+toward a slightly more top-down/up angle (`phi=0.68` rad).
 
 Options in the sidebar:
 
@@ -42,8 +43,9 @@ Options in the sidebar:
 - **Debug headers (J3/J4/J8/J9)** optionally populates the four bottom-side 1&times;2 debug headers.
 - **Carrier mounting holes** dropdowns for outer X1&ndash;X4 (3.4 mm), inner X5&ndash;X8 (2.5 mm) and
   medium X9&ndash;X12 (2.0 mm): **No hole**, **Hole (NPTH)** or **Standoff**. Standoffs use cheap
-  LCSC YIYUAN SMT parts: `C5221845` SMTSOM350BTR (6.53 mm) for female-header builds and
-  `C5301783` SMTSOM310BTR (2.53 mm) for direct-solder builds, on 6.0 mm SMD pads. Hole
+  LCSC YIYUAN SMT parts: `C5301796` SMTSOM365BTR (6.5 mm above board) for female-header builds
+  and `C49236535` SMTSOM325BTR (2.5 mm above board) for direct-solder builds, on 6.4 mm SMD pads
+  with 4.22 mm NPTH locating holes for their 1.53 mm underside pegs. Hole
   positions are real cutouts in the carrier mesh; no-hole and standoff modes plug them flush.
 - **J6 carrier interface** dropdown: **2&times;14 female** (`C22436146` HC-PM200-4.3H-2x14PZ),
   **2&times;10 female** (`C22373861` HC-PM200-4.3H-2x10PZ), **2&times;14 direct-solder holes** or
@@ -71,7 +73,7 @@ README.
   - `dbg_ports`: `DBG0` or `DBG4` (all four debug headers)
   - example: `UM982EB-2x10CP-PPS11-DBG4`
 - **Carrier footprint** &mdash; `UM982EB-CAR-{interface}-{outer}-{inner}-{medium}-DBG{debug_iface}`
-  - `interface`: `F2x14`, `F2x10` (LCSC female socket + 6.53 mm SMT standoffs) or `H2x14`, `H2x10` (direct-solder holes + 2.53 mm SMT standoffs)
+  - `interface`: `F2x14`, `F2x10` (LCSC female socket + 6.5 mm SMT standoffs) or `H2x14`, `H2x10` (direct-solder holes + 2.5 mm SMT standoffs)
   - hole codes for outer/inner/medium: `S` standoff, `H` hole (NPTH), `N` no hole
   - `debug_iface`: `DBGN` no holes, `DBGH` pass-through holes, `DBGF` female standoffs
   - example: `UM982EB-CAR-F2x14-S-H-H-DBGN`
@@ -97,10 +99,14 @@ plots the KiCad `F.Mask`/`B.Mask` exposed-copper openings, `F.SilkS`/`B.SilkS` s
 drill files from `kicad/um982eb.kicad_pcb`, composites 3072 &times; 1965 top/bottom RGBA
 textures (green mask, ENIG gold, white silk) and writes aligned top/bottom overlay meshes
 (top at y = 1.6 mm). Drill holes are alpha-tested out of the overlay so the real substrate
-cutouts and 3D hole walls show through; the view exports these textures in the visible-scene
-GLB too. It needs `kicad-cli` 9 (native plotting; KiCad 8 fallback still works), PyMuPDF,
-Pillow and NumPy. KiCad 9.0.9 is installed per-user at
-`%LOCALAPPDATA%\Programs\KiCad\9.0` on this workstation.
+cutouts show through, and a third mesh adds inward-facing plated copper barrels inside the 74
+PTH component/mounting holes (visible from above and in exported GLBs). The view exports
+these textures and barrels in the visible-scene GLB too. It needs `kicad-cli` 9 (native
+plotting; KiCad 8 fallback still works), PyMuPDF, Pillow and NumPy. KiCad 9.0.9 is installed
+per-user at `%LOCALAPPDATA%\Programs\KiCad\9.0` on this workstation. `tools/style_um982eb_glb.py`
+post-processes the KiCad-exported evaluation-board GLB to give components proper PBR colours
+(black ICs/headers, tan MLCCs, dark resistors/inductors, white LEDs, gold coax/test parts,
+silver module shield) and a solder-mask green substrate matching the overlay.
 
 The detailed carrier PCB in `models/um982_carrier_board.glb` includes rounded 1.6 mm substrate
 with real cut-out holes and side walls, front/back ground pours, perimeter guard tracks,
@@ -111,15 +117,21 @@ J3/J4/J8/J9 debug headers) and `models/um982_header_variants.glb` (2&times;10 J6
 `tools/generate_um982_viewer_assets.py` (needs Shapely for the cut-out triangulation) builds
 the board/detail GLBs, all 324 configured footprints and `viewer.json`.
 
-README snapshots in `images/` are rendered from the built viewer at the same **3/4 Top** and
-**3/4 Bottom** camera angles by `tools/capture_viewer_snapshots.py` (Playwright/Chromium),
-instead of ad-hoc KiCad camera angles. Rebuild locally after updating CAD, labels or options:
+README product renders in `images/` (`3d_top.png`, `3d_bottom.png`, `carrier_*_3d.png`) use
+KiCad 9's raytracer at the viewer's **3/4 Top** and **3/4 Bottom** camera angles
+(`--rotate -51,0,-24` top and `51,0,156` bottom, approximately `theta=0.42, phi=+/-0.68`),
+so they show real component colours, shadows, exposed copper and plated barrels. Only
+`interactive-viewer.png` is a browser screenshot, captured at the same **3/4 Top** angle by
+`tools/capture_viewer_snapshots.py` (Playwright/Chromium, defaulting to that single image).
+Rebuild locally after updating CAD, labels or options:
 
 ```powershell
 $k9 = "$env:LOCALAPPDATA\Programs\KiCad\9.0\bin"
 # re-export the eval-board GLB from KiCad 9 after board changes
 & "$k9\kicad-cli.exe" pcb export glb --subst-models --force --no-dnp -o models/um982eb.glb kicad/um982eb.kicad_pcb
-# regenerate the real evaluation-board copper/silkscreen alpha texture overlay
+# apply component/substrate PBR colours to the exported GLB
+python tools/style_um982eb_glb.py
+# regenerate the real evaluation-board copper/silkscreen alpha texture overlay + barrels
 python tools/export_um982eb_surfaces.py
 # regenerate STEP-backed standoff/header overlays (needs kicad-cli + standard KiCad 3D libraries)
 python tools/export_kicad_step_glbs.py
@@ -127,6 +139,11 @@ python tools/export_kicad_step_glbs.py
 & "$k9\python.exe" tools/export_carrier_silk_strokes.py
 python tools/generate_um982_viewer_assets.py
 python ../hardware-viewer/tools/build_viewer.py viewer.json
+# README product renders from the KiCad 9 raytracer at 3/4 Top / 3/4 Bottom
+& "$k9\kicad-cli.exe" pcb render --width 2200 --height 1400 --side top --quality high --background opaque --floor --perspective --rotate "-51,0,-24" --zoom 0.86 -o images/3d_top.png kicad/um982eb.kicad_pcb
+& "$k9\kicad-cli.exe" pcb render --width 2200 --height 1400 --side bottom --quality high --background opaque --floor --perspective --rotate "51,0,156" --zoom 0.86 -o images/3d_bottom.png kicad/um982eb.kicad_pcb
+$env:KICAD_CLI = "$k9\kicad-cli.exe"; & "$k9\python.exe" .github/scripts/render_um982_images.py
+# interactive configurator screenshot (uses the viewer 3/4 Top preset)
 python tools/capture_viewer_snapshots.py --html docs/index.html --images-dir images
 ```
 
@@ -134,10 +151,11 @@ python tools/capture_viewer_snapshots.py --html docs/index.html --images-dir ima
 
 `.github/workflows/render-images.yml` runs in GitHub Actions on every published release,
 manual workflow dispatch, and pushes touching CAD/tooling. It installs KiCad 9 and Python
-dependencies, re-exports the evaluation-board GLB, rebuilds the real copper/silkscreen
-textures, carrier hardware GLBs, all 324 footprints, `viewer.json`, the self-contained
-viewer HTML, and the README snapshots, then commits the updated generated artifacts and
-dispatches the Pages deployment. No local PC is needed for release updates.
+dependencies, re-exports and styles the evaluation-board GLB, rebuilds the real copper/
+silkscreen textures + copper barrels, carrier hardware GLBs, all 324 footprints, `viewer.json`,
+the self-contained viewer HTML, KiCad 9 raytraced README renders at the 3/4 Top / 3/4 Bottom
+angles, and the interactive-viewer screenshot, then commits the updated generated artifacts
+and dispatches the Pages deployment. No local PC is needed for release updates.
 
 All 324 generated footprint configurations were loaded with KiCad `pcbnew.FootprintLoad`.
 Verify hole positions, mating heights, debug/antenna clearances and footprints against physical
@@ -175,7 +193,8 @@ viewer.json                    configurator manifest for the shared FortneyMFG h
 docs/index.html                self-contained built viewer/configurator
 .github/workflows/pages.yml    reusable Pages build/deploy caller
 .github/workflows/render-images.yml  cloud rebuild of viewer/assets/footprints/snapshots on release
-tools/capture_viewer_snapshots.py      Playwright README snapshots at 3/4 Top / 3/4 Bottom angles
+tools/style_um982eb_glb.py             proper component/substrate PBR colours for the eval-board GLB
+tools/capture_viewer_snapshots.py      Playwright interactive-viewer.png (3/4 Top; optional viewer fallbacks)
 carrier-footprints/            carrier footprints, LCSC SMT standoff STEP models and README
 tools/generate_um982_viewer_assets.py  board GLB, footprints and viewer manifest generator
 tools/export_um982eb_surfaces.py       actual eval-board F/B mask/silk/drill -> textured overlay GLB
@@ -193,8 +212,8 @@ docs/REFERENCES.md             source documents and links
 
 | Footprint | Mounting |
 |---|---|
-| `UM982EB_Carrier_FemaleHeader` | **Default.** LCSC C5221845 SMTSOM350BTR SMT standoffs (6.53 mm) on 6.0 mm SMD pads + LCSC C22436146 4.3H 2x14 female socket for J6 |
-| `UM982EB_Carrier_DirectSolder` | LCSC C5301783 SMTSOM310BTR SMT standoffs (2.53 mm) + 28 plated through-holes for direct-soldering the J6 pins |
+| `UM982EB_Carrier_FemaleHeader` | **Default.** LCSC C5301796 SMTSOM365BTR SMT standoffs (6.5 mm above board + 1.53 mm peg) on 6.4 mm SMD pads + LCSC C22436146 4.3H 2x14 female socket for J6 |
+| `UM982EB_Carrier_DirectSolder` | LCSC C49236535 SMTSOM325BTR SMT standoffs (2.5 mm above board + 1.53 mm peg) + 28 plated through-holes for direct-soldering the J6 pins |
 | `UM982EB_Carrier_StandIn` | All 12 holes + outline/markers, no hardware (use your own standoffs) |
 | `UM982EB_Holes_Outer4` / `Inner4` / `Medium4` | Hole groups only (NPTH Ã˜3.4 / Ã˜2.5 / Ã˜2.0 mm) |
 | `UM982EB_Holes_All8` / `All12` | Combined hole sets |
@@ -209,7 +228,7 @@ Carrier footprints placed on a simple 96 Ã— 66 mm demo carrier:
 ![Eval board mounted on carrier](images/carrier_mounted_3d.png)
 ![Direct-solder carrier footprint](images/carrier_direct_solder_3d.png)
 
-Images are regenerated by the reusable org workflow `.github/workflows/pcb-renders.yml` in `FortneyManufacturingLLC/.github` (also runs on push/workflow_dispatch via `.github/workflows/render-images.yml`).
+Images are regenerated by `.github/workflows/render-images.yml` in GitHub Actions using KiCad 9's raytracer and the viewer's 3/4 Top / 3/4 Bottom camera angles (release, workflow_dispatch, and CAD/tooling pushes).
 
 ## KiCad notes
 

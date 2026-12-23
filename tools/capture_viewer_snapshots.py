@@ -132,6 +132,11 @@ def main():
     out_dir = Path(args.images_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     only = {s.strip() for s in args.only.split(",") if s.strip()}
+    if not only:
+        # README product renders come from KiCad 9's raytracer; by default only refresh
+        # the interactive configurator screenshot. Pass --only <names> for viewer-only
+        # board/carrier fallbacks.
+        only = {"interactive-viewer"}
     url = html.as_uri()
 
     errors = []

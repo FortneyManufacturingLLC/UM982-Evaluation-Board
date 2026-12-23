@@ -222,7 +222,41 @@ def face_mesh(points, y, hint_y, uv_fn):
     return pos, norm, uv
 
 
-def write_surface_glb(path: Path, top_png: bytes, bottom_png: bytes):
+def barrel_mesh(pth_holes):
+    """Inward-facing plated copper barrel walls for PTH holes (skip 0.32 mm vias)."""
+    import math
+    pos, norm = [], []
+    for hx, hz, dia in pth_holes:
+        if dia <= 0.4:
+            continue
+        r = max(0.15, dia / 2.0 - 0.012)
+        sides = 16
+        ring = [(hx + r * math.cos(2 * math.pi * i / sides),
+                 hz + r * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
+        def add_tri(a, b, c, inward):
+            ux, uy, uz = b[0]-a[0], b[1]-a[1], b[2]-a[2]
+            vx, vy, vz = c[0]-a[0], c[1]-a[1], c[2]-a[2]
+            nx, ny, nz = uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx
+            if nx*inward[0] + ny*inward[1] + nz*inward[2] < 0:
+                b, c = c, b
+                nx, ny, nz = -nx, -ny, -nz
+            ln = math.sqrt(nx*nx + ny*ny + nz*nz) or 1.0
+            for v in (a, b, c):
+                pos.extend([v[0] * 0.001, v[1] * 0.001, v[2] * 0.001])
+                norm.extend([nx / ln, ny / ln, nz / ln])
+        for i in range(sides):
+            x0, z0 = ring[i]
+            x1, z1 = ring[(i + 1) % sides]
+            am = 2 * math.pi * (i + 0.5) / sides
+            inward = (-math.cos(am), 0.0, -math.sin(am))
+            b0, b1 = (x0, 0.0, z0), (x1, 0.0, z1)
+            t0, t1 = (x0, 1.6, z0), (x1, 1.6, z1)
+            add_tri(b0, b1, t1, inward)
+            add_tri(b0, t1, t0, inward)
+    return pos, norm
+
+
+def write_surface_glb(path: Path, top_png: bytes, bottom_png: bytes, barrels=([], [])):
     """Write a GLB with top/bottom textured overlay meshes aligned to um982eb.glb."""
     outline = rounded_rect_pts(0.0, BOARD_W, 0.0, BOARD_H, BOARD_R, n=10)
     def uv_fn(x, z):
@@ -271,21 +305,29 @@ def write_surface_glb(path: Path, top_png: bytes, bottom_png: bytes):
     }
     top_img = add_image(top_png)
     bot_img = add_image(bottom_png)
+    barrel_pos, barrel_norm = barrels
+    barrel_attrs = None
+    if barrel_pos:
+        barrel_attrs = {
+            "POSITION": add_accessor(barrel_pos, 3, "VEC3", True),
+            "NORMAL": add_accessor(barrel_norm, 3, "VEC3"),
+        }
 
     gltf = {
         "asset": {"version": "2.0", "generator": "FortneyMFG UM982eb surface exporter"},
         "scene": 0,
-        "scenes": [{"nodes": [0, 1]}],
+        "scenes": [{"nodes": [0, 1, 2] if barrel_attrs else [0, 1]}],
         "nodes": [
             {"name": "eval_surface_top", "mesh": 0},
             {"name": "eval_surface_bottom", "mesh": 1},
-        ],
+        ] + ([{"name": "eval_barrels", "mesh": 2}] if barrel_attrs else []),
         "meshes": [
             {"name": "eval_surface_top", "primitives": [
                 {"attributes": top_attrs, "material": 0, "mode": 4}]},
             {"name": "eval_surface_bottom", "primitives": [
                 {"attributes": bot_attrs, "material": 1, "mode": 4}]},
-        ],
+        ] + ([{"name": "eval_barrels", "primitives": [
+            {"attributes": barrel_attrs, "material": 2, "mode": 4}]}] if barrel_attrs else []),
         "materials": [
             {"name": "eval_surface_top_mat", "alphaMode": "MASK", "alphaCutoff": 0.5,
              "pbrMetallicRoughness": {
@@ -295,6 +337,9 @@ def write_surface_glb(path: Path, top_png: bytes, bottom_png: bytes):
              "pbrMetallicRoughness": {
                 "baseColorFactor": [1.0, 1.0, 1.0, 1.0], "baseColorTexture": {"index": 1},
                 "metallicFactor": 0.05, "roughnessFactor": 0.62}},
+            {"name": "eval_barrel_copper", "pbrMetallicRoughness": {
+                "baseColorFactor": [0.68, 0.39, 0.12, 1.0],
+                "metallicFactor": 0.85, "roughnessFactor": 0.36}},
         ],
         "textures": [
             {"source": 0, "sampler": 0},
@@ -357,10 +402,15 @@ def main():
              "--excellon-units", "mm", "--excellon-separate-th", "--output", str(drill_dir) + os.sep,
              str(board)])
         holes = []
+        pth_holes = []
         for drl in sorted(drill_dir.glob("*.drl")):
-            parse_excellon(drl, holes)
+            is_npth = "NPTH" in drl.name.upper()
+            target = [] if is_npth else pth_holes
+            parse_excellon(drl, target)
+            holes.extend(target)
         if not holes:
             raise SystemExit("no drill holes found")
+        pth_cutouts = [h for h in pth_holes if h[2] > 0.4]
 
         m_fsilk = render_alpha(svgs["fsilk"], bounds, TEX_W, TEX_H)
         m_fmask = render_alpha(svgs["fmask"], bounds, TEX_W, TEX_H)
@@ -377,9 +427,10 @@ def main():
         import io
         top_bytes = io.BytesIO(); top.save(top_bytes, format="PNG", optimize=True)
         bot_bytes = io.BytesIO(); bottom.save(bot_bytes, format="PNG", optimize=True)
-        write_surface_glb(OUT_GLB, top_bytes.getvalue(), bot_bytes.getvalue())
+        barrels = barrel_mesh(pth_holes)
+        write_surface_glb(OUT_GLB, top_bytes.getvalue(), bot_bytes.getvalue(), barrels)
         print("wrote", OUT_GLB.relative_to(ROOT), f"{OUT_GLB.stat().st_size / 1e6:.2f} MB",
-              f"({TEX_W}x{TEX_H} textures, {len(holes)} holes)")
+              f"({TEX_W}x{TEX_H} RGBA textures, {len(holes)} holes, {len(pth_cutouts)} copper barrels)")
 
 
 if __name__ == "__main__":
