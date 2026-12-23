@@ -59,7 +59,7 @@ R73,Bottom,46.34,36.58,0,R_0402,5.1k,geom
 C28,Bottom,46.34,33.53,0,C_0603,NC,geom
 R74,Bottom,43.15,36.58,0,R_0603,0,geom
 R78,Bottom,46.34,38.11,0,R_0603,NC,geom
-BT1,Bottom,53.22,23.32,0,BT_MS621T,MS621T-FL11E,manual
+BT1,Bottom,53.2,28.2,270,BT_MS621T,MS621T-FL11E,manual
 D64,Bottom,40.9,40.5,90,D_SOD323,D (charging diode),manual
 R86,Bottom,39.35,40.52,90,R_0402,1k,geom
 R87,Bottom,37.81,40.52,90,R_0402,0,geom
@@ -222,7 +222,7 @@ C13,Bottom,43.3,14.75,0,C_0603,100nF,geom
 C7,Bottom,43.28,10.18,0,C_0603,10uF,geom
 C9,Bottom,43.3,13.22,0,C_0603,10uF,geom
 C8,Bottom,43.3,11.71,0,C_0603,10uF,geom
-X5,Top,10.2,4.7,0,MH_INNER_2.5,Mounting hole inner (GND),photo-measured
-X6,Top,56.1,4.7,0,MH_INNER_2.5,Mounting hole inner (GND),photo-measured
-X7,Top,10.2,40.4,0,MH_INNER_2.5,Mounting hole inner (GND),photo-measured
-X8,Top,56.1,40.4,0,MH_INNER_2.5,Mounting hole inner (GND),photo-measured
+X5,Top,10.06,4.7,0,MH_INNER_2.5,Mounting hole inner (GND),measured from manual photo
+X6,Top,56.02,4.72,0,MH_INNER_2.5,Mounting hole inner (GND),measured from manual photo
+X7,Top,10.17,40.78,0,MH_INNER_2.5,Mounting hole inner (GND),measured from manual photo
+X8,Top,56.04,40.8,0,MH_INNER_2.5,Mounting hole inner (GND),measured from manual photo
