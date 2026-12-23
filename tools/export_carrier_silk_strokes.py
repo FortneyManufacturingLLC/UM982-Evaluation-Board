@@ -3,8 +3,8 @@
 # Copyright (c) 2026 Fortney Manufacturing LLC
 """Export KiCad stroke-font outlines for the UM982EB carrier board silkscreen.
 
-Run with a Python that can import KiCad's ``pcbnew`` module, for example the
-KiCad Python on Windows::
+Run with a Python that can import KiCad's ``pcbnew`` module (KiCad 8 or 9), for example
+the KiCad Python on Windows (adjust the version/install path):
 
     & 'C:\\Program Files\\KiCad\\8.0\\bin\\python.exe' tools/export_carrier_silk_strokes.py
 

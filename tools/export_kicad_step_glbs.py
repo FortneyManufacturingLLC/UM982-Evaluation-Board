@@ -32,8 +32,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
-STD3D = Path(os.environ.get("KICAD9_3DMODEL_DIR") or os.environ.get("KICAD8_3DMODEL_DIR") or
-              r"C:\Program Files\KiCad\8.0\share\kicad\3dmodels")
+_STD3D_CANDIDATES = [
+    os.environ.get("KICAD9_3DMODEL_DIR"),
+    os.environ.get("KICAD8_3DMODEL_DIR"),
+    r"C:\Program Files\KiCad\9.0\share\kicad\3dmodels",
+    r"C:\Program Files\KiCad\8.0\share\kicad\3dmodels",
+]
+STD3D = next((Path(p) for p in _STD3D_CANDIDATES if p and Path(p).is_dir()),
+             Path(r"C:\Program Files\KiCad\9.0\share\kicad\3dmodels"))
 STD_MODELS = {
     "mmcx": STD3D / "Connector_Coaxial.3dshapes" / "MMCX_Molex_73415-1471_Vertical.step",
     "header_1x02": STD3D / "Connector_PinHeader_2.54mm.3dshapes" / "PinHeader_1x02_P2.54mm_Vertical.step",

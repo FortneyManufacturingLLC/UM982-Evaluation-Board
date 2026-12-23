@@ -19,7 +19,9 @@ Rebuilt from the vector schematics, assembly drawings and board photos in the UM
 `docs/index.html` is a self-contained WebGL configurator built by the shared
 [`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer)
 engine from `viewer.json`. It shows the 96 &times; 66 mm demo carrier PCB with detailed copper
-and silkscreen, real STEP standoffs/headers, and the UM982eb evaluation board seated on top.
+and silkscreen, LCSC SMT standoffs and cheap LCSC headers, and the UM982eb evaluation board seated on top.
+The evaluation board itself is a reference reconstruction; its component notes are in
+`manufacturing/LCSC_SOURCING.md` and its BOM is not cost-reduced.
 The evaluation board's actual KiCad copper, solder-mask openings and silkscreen layers are
 rendered onto `models/um982eb_surface.glb`; the **Bottom** view shows the carrier underside and
 dragging can orbit under the board.
@@ -27,20 +29,24 @@ dragging can orbit under the board.
 Options in the sidebar:
 
 - **Show UM982eb evaluation board** checkbox hides/shows the evaluation board itself.
-- **J6 male pins** dropdown: full **2&times;14** male pins, reduced **2&times;10** centre pins, or no
-  male pins. The 2&times;10 variant omits the four end pins and uses a matching KiCad-exported
-  2&times;10 header model (`models/um982_header_variants.glb`).
+- **J6 male pins** dropdown: full **2&times;14** male pins (cheap LCSC `C56596886` YXY-PZ2.0-2X14PIN-DIP,
+  $0.098 @5, stock 465), reduced **2&times;10** centre pins (`C56596882` YXY-PZ2.0-2X10PIN-DIP, $0.070 @10),
+  or no male pins. The 2&times;10 variant omits the four end pins and uses a matching 2&times;10
+  header model (`models/um982_header_variants.glb`).
 - **PPS2 coaxial (J1)** and **PPS1 coaxial (J2)** checkboxes optionally populate the two
   top-side MMCX PPS/coaxial footprints (unpopulated on the reference board). The bottom-side
   antenna connectors J5/J7 stay populated.
 - **Debug headers (J3/J4/J8/J9)** optionally populates the four bottom-side 1&times;2 debug headers.
 - **Carrier mounting holes** dropdowns for outer X1&ndash;X4 (3.4 mm), inner X5&ndash;X8 (2.5 mm) and
-  medium X9&ndash;X12 (2.0 mm): **No hole**, **Hole (NPTH)** or **Standoff**. Standoffs use the real
-  STEP models from `carrier-footprints/3d/`.
-- **J6 carrier interface** dropdown: **2&times;14 female standoff** (7.6 mm), **2&times;10 female
-  standoff** (7.6 mm), **2&times;14 direct-solder holes** (2.5 mm) or **2&times;10 direct-solder
-  holes** (2.5 mm). Female interfaces lift the evaluation board 7.6 mm and use the standard
-  `PinSocket_2x14/2x10_P2.00mm_Vertical.step` models; direct-solder interfaces lift it 2.5 mm.
+  medium X9&ndash;X12 (2.0 mm): **No hole**, **Hole (NPTH)** or **Standoff**. Standoffs use cheap
+  LCSC YIYUAN SMT parts: `C5221846` SMTSOM360BTR (7.53 mm) for female-header builds and
+  `C5301783` SMTSOM310BTR (2.53 mm) for direct-solder builds, on 6.0 mm SMD pads.
+- **J6 carrier interface** dropdown: **2&times;14 female** (`C22436146` HC-PM200-4.3H-2x14PZ),
+  **2&times;10 female** (`C22373861` HC-PM200-4.3H-2x10PZ), **2&times;14 direct-solder holes** or
+  **2&times;10 direct-solder holes**. Female interfaces use the nominal 7.6 mm lift with the
+  4.3 mm-high LCSC sockets (verify engagement); direct-solder interfaces use the 2.5 mm lift.
+  The 3D views use the KiCad `PinSocket_2x14/2x10_P2.00mm_Vertical.step` geometry as a visual
+  stand-in for the LCSC sockets.
 - **Debug port carrier option**: **No holes**, **Pass-through holes** (8 plated holes on the
   J3/J4/J8/J9 pin grid for populated debug headers) or **Female standoffs** (four 1&times;2 sockets
   on the carrier under the debug headers).
@@ -72,9 +78,9 @@ Downloads use the current selection:
   selected hole treatment, interface pads/header, debug-port option and automatic J5/J7
   clearance holes on direct-solder interfaces.
 - **Carrier footprint + 3D models (.zip)** &mdash; `<carrier_config>.zip` containing the configured
-  footprint, `3d/` solder-in standoff STEP model(s) and a README with both configuration IDs.
-  Female-header/debug-socket footprints reference standard KiCad
-  `PinSocket_*.step` models through `KICAD9_3DMODEL_DIR`.
+  footprint, `3d/` LCSC SMT standoff STEP model(s) and a README with both configuration IDs and
+  the LCSC carrier-hardware part numbers. Female-header/debug-socket footprints reference standard KiCad
+  `PinSocket_*.step` models through `KICAD9_3DMODEL_DIR` as geometry stand-ins for the LCSC sockets.
 - **Current view 3D model (.glb)** &mdash; `<pcb_config>_<carrier_config>.glb`, a merged GLB of
   everything currently visible (including the detailed carrier copper/silkscreen and the STEP
   connector/standoff geometry). Export is a dynamically baked GLB; a full configured assembly
@@ -87,13 +93,15 @@ plots the KiCad `F.Mask`/`B.Mask` exposed-copper openings, `F.SilkS`/`B.SilkS` s
 drill files from `kicad/um982eb.kicad_pcb`, composites 3072 &times; 1965 top/bottom textures
 (green mask, ENIG gold, white silk, dark drill holes) and writes aligned top/bottom overlay
 meshes (top at y = 1.6 mm). The view exports these textures in the visible-scene GLB too.
-It needs `kicad-cli`, PyMuPDF, Pillow and NumPy; it writes a temporary KiCad-8-compatible copy
-of the KiCad-9 board so the installed `kicad-cli` can plot the layers and drill data.
+It needs `kicad-cli`, PyMuPDF, Pillow and NumPy. With KiCad 9's `kicad-cli` it plots the
+KiCad 9 board directly; only when a legacy KiCad 8 CLI is the installed version does it write
+a temporary KiCad-8-compatible copy for plotting. (This workstation currently has KiCad 8.0.4,
+which is why some local helper commands mention 8.0; KiCad 9 is the project target.)
 
 The detailed carrier PCB in `models/um982_carrier_board.glb` includes rounded 1.6 mm substrate,
 front/back ground pours, perimeter guard tracks, internal buses, vias, exposed test pads,
 fiducials and two-sided KiCad stroke-font silkscreen. Real STEP-derived connector/hardware
-models live in `models/um982_carrier_hw.glb` (standoffs and 2&times;14/2&times;10 J6 sockets),
+models live in `models/um982_carrier_hw.glb` (LCSC SMT standoffs and 2&times;14/2&times;10 J6 sockets),
 `models/um982eb_extras.glb` (J1/J2 MMCX and J3/J4/J8/J9 debug headers) and
 `models/um982_header_variants.glb` (2&times;10 J6 header). `tools/generate_um982_viewer_assets.py`
 builds the board/detail GLBs, all 324 configured footprints and `viewer.json`. Rebuild after
@@ -102,8 +110,8 @@ updating CAD, labels or options:
 ```powershell
 # optional: re-export the eval-board GLB from KiCad 9 after board changes
 kicad-cli pcb export glb --subst-models --force --no-dnp -o models/um982eb.glb kicad/um982eb.kicad_pcb
-# regenerate the real evaluation-board copper/silkscreen texture overlay (needs kicad-cli,
-# PyMuPDF, Pillow, NumPy)
+# regenerate the real evaluation-board copper/silkscreen texture overlay (needs kicad-cli
+# 9 preferred, or 8 fallback; plus PyMuPDF, Pillow, NumPy)
 python tools/export_um982eb_surfaces.py
 # regenerate STEP-backed standoff/header overlays (needs kicad-cli + standard KiCad 3D libraries)
 python tools/export_kicad_step_glbs.py
@@ -141,7 +149,7 @@ models/um982eb.glb             evaluation-board GLB used by the interactive view
 models/um982eb_surface.glb     actual KiCad copper/mask/silkscreen/drill textures (top+bottom)
 models/um982_carrier_board.glb detailed 96x66 carrier PCB copper/via/fiducial/silkscreen GLB
 models/um982_carrier.glb       configurable hole/pad/debug-socket overlay GLB
-models/um982_carrier_hw.glb    real STEP standoffs + 2x14/2x10 J6 female sockets
+models/um982_carrier_hw.glb    LCSC SMT standoffs + 2x14/2x10 J6 female sockets
 models/um982eb_extras.glb      optional J1/J2 MMCX PPS jacks + J3/J4/J8/J9 debug headers
 models/um982_header_variants.glb  2x10 J6 male-header overlay
 models/carrier_silk_strokes.json  KiCad stroke-font silk segments for carrier_board.glb
@@ -149,7 +157,7 @@ models/carrier_outputs.json    prebuilt 324 configured carrier footprints (no UU
 viewer.json                    configurator manifest for the shared FortneyMFG hardware-viewer
 docs/index.html                self-contained built viewer/configurator
 .github/workflows/pages.yml    reusable Pages build/deploy caller
-carrier-footprints/            carrier footprints, standoff STEP models and README
+carrier-footprints/            carrier footprints, LCSC SMT standoff STEP models and README
 tools/generate_um982_viewer_assets.py  board GLB, footprints and viewer manifest generator
 tools/export_um982eb_surfaces.py       actual eval-board F/B mask/silk/drill -> textured overlay GLB
 tools/export_carrier_silk_strokes.py   KiCad Python helper for carrier vector silkscreen
@@ -166,8 +174,8 @@ docs/REFERENCES.md             source documents and links
 
 | Footprint | Mounting |
 |---|---|
-| `UM982EB_Carrier_FemaleHeader` | **Default.** 7.6 mm solder-in standoffs + 2Ã—14 2.0 mm female header for J6 |
-| `UM982EB_Carrier_DirectSolder` | 2.5 mm solder-in standoffs + 28 plated through-holes for direct-soldering the J6 pins |
+| `UM982EB_Carrier_FemaleHeader` | **Default.** LCSC C5221846 SMTSOM360BTR SMT standoffs (7.53 mm) on 6.0 mm SMD pads + LCSC C22436146 4.3H 2x14 female socket for J6 |
+| `UM982EB_Carrier_DirectSolder` | LCSC C5301783 SMTSOM310BTR SMT standoffs (2.53 mm) + 28 plated through-holes for direct-soldering the J6 pins |
 | `UM982EB_Carrier_StandIn` | All 12 holes + outline/markers, no hardware (use your own standoffs) |
 | `UM982EB_Holes_Outer4` / `Inner4` / `Medium4` | Hole groups only (NPTH Ã˜3.4 / Ã˜2.5 / Ã˜2.0 mm) |
 | `UM982EB_Holes_All8` / `All12` | Combined hole sets |
@@ -192,6 +200,7 @@ Images are regenerated by the reusable org workflow `.github/workflows/pcb-rende
 - The bottom exposed-copper pad, via grid, three fiducials, bare-copper pads and medium holes are in `UM982EB_BoardFeatures`.
 - Known DRC notes: no shorts or clearance errors; remaining courtyard overlaps are from tight official spacing, and unrouted nets show as unconnected. Silkscreen labels and bottom-side passive value codes are matched to the official photos.
 - R45 and the other `NC`/DNP parts are deliberately unpopulated per the schematic; their footprints/pads are on the board.
+- The evaluation board is a reference reconstruction of the real UM982eb; its BOM/footprints are not modified for cost. LCSC component notes and carrier-hardware sourcing are in `manufacturing/LCSC_SOURCING.md` and `manufacturing/lcsc_bom.csv`.
 
 ## References
 

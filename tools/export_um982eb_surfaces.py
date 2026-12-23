@@ -9,11 +9,11 @@ renders the actual KiCad layers of ``kicad/um982eb.kicad_pcb`` and packs them in
 ``models/um982eb_surface.glb`` as top and bottom textured overlays aligned with the
 evaluation-board GLB (x/z board coordinates, top surface at y = 1.6 mm).
 
-The board is KiCad 9 format; this helper makes a temporary KiCad 8-compatible copy (the
-geometry/text format consumed here is unchanged) so the installed ``kicad-cli`` can plot
-the layers and export the drill files.
+The board is KiCad 9 format.  With KiCad 9's ``kicad-cli`` it plots the board directly;
+only when a legacy KiCad 8 CLI is the one installed does it make a temporary
+KiCad 8-compatible copy (the geometry/text format consumed here is unchanged).
 
-Requirements: kicad-cli (KiCad 8+), PyMuPDF, Pillow, NumPy.
+Requirements: kicad-cli (KiCad 8/9; KiCad 9 preferred), PyMuPDF, Pillow, NumPy.
 
 Run from anywhere:
     python tools/export_um982eb_surfaces.py
@@ -67,8 +67,17 @@ def run(cmd: list[str], **kw):
     return res
 
 
+def cli_major(cli: str) -> int:
+    try:
+        out = run([cli, "version"]).stdout.strip().splitlines()[0].strip()
+    except Exception:
+        return 8
+    m = re.match(r"(\d+)", out)
+    return int(m.group(1)) if m else 8
+
+
 def write_kicad8_board(path: Path):
-    """Write a KiCad 8-readable copy of the KiCad 9 board for kicad-cli 8 plotting."""
+    """Write a KiCad 8-readable copy of the KiCad 9 board for legacy kicad-cli 8."""
     s = SRC_BOARD.read_text(encoding="utf-8")
     s = s.replace("(version 20241229)", "(version 20240108)", 1)
     s = s.replace('(generator_version "9.0")', '(generator_version "8.0")', 1)
@@ -315,8 +324,11 @@ def main():
     MODELS.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="um982eb-surface-") as td:
         tmp = Path(td)
-        board = tmp / "um982eb_k8.kicad_pcb"
-        write_kicad8_board(board)
+        if cli_major(cli) >= 9:
+            board = SRC_BOARD
+        else:
+            board = tmp / "um982eb_k8.kicad_pcb"
+            write_kicad8_board(board)
 
         layers = {"fsilk": "F.SilkS", "bsilk": "B.SilkS", "fmask": "F.Mask",
                   "bmask": "B.Mask", "edge": "Edge.Cuts"}
