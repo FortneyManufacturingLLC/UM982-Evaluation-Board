@@ -71,4 +71,6 @@ Copyright (c) 2026 Fortney Manufacturing LLC. See `NOTICE` and `THIRD_PARTY_NOTI
 
 Commercial licensing of Fortney Manufacturing LLC contributions is available separately; see `COMMERCIAL_LICENSING.md`. Contributions require a company-approved CLA; see `CONTRIBUTING.md`.
 
+These licensing choices are guided by Fortney Manufacturing LLC's [Open Source, Community Stewardship & Intellectual Property Policy](https://github.com/FortneyManufacturingLLC/governance#readme), which explains how we choose licenses, handle contributions, and offer alternative commercial licensing.
+
 This is an unofficial reconstruction and is not affiliated with or endorsed by Unicore Communications. Unicore, UM982 and UM982eb are trademarks of Unicore Communications, Inc. Official Unicore manuals are not redistributed in this repository.
