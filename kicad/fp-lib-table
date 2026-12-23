@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "um982eb")(type "KiCad")(uri "${KIPRJMOD}/um982eb.pretty")(options "")(descr "UM982eb reconstructed footprints"))
+)

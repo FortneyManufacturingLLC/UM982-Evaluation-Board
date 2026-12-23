@@ -1,0 +1,228 @@
+Reference,Side,X_mm,Y_mm,Rotation_deg,Footprint,Value,Source
+U1,Top,33.12,22.73,0,UM982_LGA48,UM982,assembly_top_drawing
+J1,Top,62.0,4.99,0,MMCX,MMCX (NC),assembly_top_drawing
+J2,Top,62.0,40.51,0,MMCX,MMCX (NC),assembly_top_drawing
+X1,Top,3.32,5.61,0,MH_PLATED_3.4,MountingHole,assembly_top_drawing
+X2,Top,67.79,5.61,0,MH_PLATED_3.4,MountingHole,assembly_top_drawing
+X3,Top,3.32,39.88,0,MH_PLATED_3.4,MountingHole,assembly_top_drawing
+X4,Top,67.79,39.88,0,MH_PLATED_3.4,MountingHole,assembly_top_drawing
+D1,Top,60.97,11.2,0,LED_0603,19-21SURC/S530-A2/TR8,assembly_top_drawing
+D2,Top,60.97,12.98,0,LED_0603,19-21SURC/S530-A2/TR8,assembly_top_drawing
+D3,Top,60.97,14.75,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D4,Top,60.97,16.53,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D5,Top,60.97,18.3,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D6,Top,60.97,20.09,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D7,Top,60.97,21.86,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D8,Top,60.97,23.64,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D9,Top,60.97,25.41,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D10,Top,60.97,27.19,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D11,Top,60.97,28.97,0,LED_0603,19-21SURC/S530-A2/TR8,assembly_top_drawing
+D12,Top,60.97,30.75,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D13,Top,60.97,32.52,0,LED_0603,19-21SYGC/S530-E2/TR8,assembly_top_drawing
+D14,Top,60.97,34.29,0,LED_0603,19-21SURC/S530-A2/TR8,assembly_top_drawing
+J6,Bottom,69.0,9.7,0,HDR_2x14_P2.0,CH71283V100,manual
+R9,Bottom,60.64,8.17,0,R_0402,0,geom
+R57,Bottom,60.64,29.62,0,R_0402,NC,geom
+R85,Bottom,51.68,40.52,90,R_0402,NC,geom
+R72,Bottom,60.64,35.71,0,R_0402,0,geom
+R53,Bottom,60.64,28.1,0,R_0402,NC,geom
+R82,Bottom,46.6,40.52,90,R_0402,NC,geom
+FC1,Bottom,57.01,11.2,0,FC_NFM21P,NFM21PC104R1E3D,manual
+D20,Bottom,64.8,14.0,90,D_SOD123FL,SMF5.0A,manual
+C10,Bottom,57.15,13.36,0,C_0603,10uF,geom
+C14,Bottom,57.15,14.89,0,C_0603,100nF,geom
+C18,Bottom,57.15,16.39,0,C_0603,100pF,geom
+R32,Bottom,55.36,18.93,0,R_0805,0,geom
+C19,Bottom,54.09,17.16,0,C_0603,10uF,geom
+C15,Bottom,54.09,15.64,0,C_0603,10uF,geom
+U3,Bottom,52.4,12.8,0,SON8_3x3,TPS7A8101DRB,manual
+R11,Bottom,51.23,8.93,90,R_0402,16K,geom
+R10,Bottom,52.62,8.93,90,R_0402,NC,geom
+C6,Bottom,54.02,8.79,90,C_0603,100nF,geom
+R23,Bottom,48.12,12.72,0,R_0402,16K,geom
+R22,Bottom,48.12,11.2,0,R_0402,5.1k,geom
+C12,Bottom,48.13,14.23,0,C_0603,NC,geom
+C20,Bottom,50.79,17.16,0,C_0603,10uF,geom
+C16,Bottom,50.79,15.64,0,C_0603,100nF,geom
+R33,Bottom,50.91,18.93,0,R_0805,NC,geom
+R59,Bottom,53.45,31.51,0,R_0603,0,geom
+C29,Bottom,53.47,34.54,0,C_0603,10uF,geom
+C26,Bottom,53.47,33.04,0,C_0603,10uF,geom
+U4,Bottom,49.8,33.9,0,DFN8_3x2,LT3467AIDDB,manual
+L3,Bottom,49.52,31.75,0,L_1206,2.2uH,geom
+D61,Bottom,45.57,31.77,0,D_SOD123FL,MBR120LSFT1G,geom
+C30,Bottom,43.14,35.06,0,C_0603,10uF,geom
+C27,Bottom,43.14,33.53,0,C_0603,10uF,geom
+C31,Bottom,53.47,36.07,0,C_0603,100nF,geom
+R71,Bottom,46.34,35.06,0,R_0402,16K,geom
+R73,Bottom,46.34,36.58,0,R_0402,5.1k,geom
+C28,Bottom,46.34,33.53,0,C_0603,NC,geom
+R74,Bottom,43.15,36.58,0,R_0603,0,geom
+R78,Bottom,46.34,38.11,0,R_0603,NC,geom
+BT1,Bottom,53.22,23.32,0,BT_MS621T,MS621T-FL11E,manual
+D64,Bottom,40.9,40.5,90,D_SOD323,D (charging diode),manual
+R86,Bottom,39.35,40.52,90,R_0402,1k,geom
+R87,Bottom,37.81,40.52,90,R_0402,0,geom
+TP10,Bottom,39.95,43.0,0,TP_1P7,TP,label
+R12,Bottom,60.64,9.69,0,R_0402,1k,geom
+R24,Bottom,60.64,12.86,0,R_0402,1k,geom
+R25,Bottom,60.64,14.38,0,R_0402,1k,geom
+R26,Bottom,60.64,15.91,0,R_0402,1k,geom
+R30,Bottom,60.64,17.44,0,R_0402,1k,geom
+R36,Bottom,60.64,18.96,0,R_0402,1k,geom
+R38,Bottom,60.64,20.47,0,R_0402,1k,geom
+R41,Bottom,60.64,22.0,0,R_0402,1k,geom
+R43,Bottom,60.64,23.52,0,R_0402,1k,geom
+R46,Bottom,60.64,25.04,0,R_0402,1k,geom
+R50,Bottom,60.64,26.57,0,R_0402,1k,geom
+R61,Bottom,60.64,34.19,0,R_0402,1k,geom
+R58,Bottom,60.64,31.14,0,R_0402,1k,geom
+R60,Bottom,60.64,32.66,0,R_0402,1k,geom
+R5,Bottom,42.52,5.12,90,R_0402,5.1k,geom
+R4,Bottom,47.6,5.12,90,R_0402,5.1k,geom
+TP4,Bottom,42.5,2.4,0,TP_1P7,TP,label
+TP3,Bottom,45.0,2.4,0,TP_1P7,TP,label
+TP2,Bottom,47.6,2.4,0,TP_1P7,TP,label
+TP1,Bottom,50.2,2.4,0,TP_1P7,TP,label
+R83,Bottom,45.06,40.52,90,R_0402,5.1k,geom
+R81,Bottom,50.14,40.52,90,R_0402,5.1k,geom
+R84,Bottom,42.52,40.52,90,R_0402,100,geom
+TP9,Bottom,42.5,43.0,0,TP_1P7,TP,label
+TP8,Bottom,45.0,43.0,0,TP_1P7,TP,label
+TP7,Bottom,47.6,43.0,0,TP_1P7,TP,label
+TP6,Bottom,50.1,43.0,0,TP_1P7,TP,label
+TP5,Bottom,40.0,2.4,0,TP_1P7,TP,label
+J3,Bottom,23.7,2.44,0,HDR_1x02_P2.54,NC,manual
+J4,Bottom,17.34,2.44,0,HDR_1x02_P2.54,NC,manual
+J8,Bottom,23.7,43.06,0,HDR_1x02_P2.54,NC,manual
+J9,Bottom,17.34,43.06,0,HDR_1x02_P2.54,NC,manual
+U5,Bottom,32.7,39.9,0,SOT23_5,FPF2004,manual
+R88,Bottom,30.4,43.6,0,R_0402,0,label
+C36,Bottom,34.27,43.56,0,C_0603,10uF,geom
+C35,Bottom,34.27,42.03,0,C_0603,100nF,geom
+R75,Bottom,34.26,37.34,0,R_0402,5.1k,geom
+R80,Bottom,35.2,39.3,90,R_0402,NC,manual
+C34,Bottom,29.86,41.18,90,C_0603,100nF,geom
+R77,Bottom,26.43,37.34,0,R_0402,0,geom
+R79,Bottom,26.43,38.87,0,R_0402,NC,geom
+R76,Bottom,31.2,37.34,0,R_0402,5.1k,geom
+U2,Bottom,32.4,4.0,0,SOT23_5,FPF2004,manual
+R7,Bottom,30.95,8.01,0,R_0402,0,geom
+C5,Bottom,34.27,8.03,0,C_0603,10uF,geom
+C2,Bottom,34.27,6.5,0,C_0603,100nF,geom
+R1,Bottom,34.26,1.81,0,R_0402,5.1k,geom
+R3,Bottom,35.03,4.07,90,R_0402,NC,geom
+C1,Bottom,28.85,4.22,90,C_0603,100nF,geom
+R6,Bottom,26.43,6.5,0,R_0402,0,geom
+R8,Bottom,26.43,8.01,0,R_0402,NC,geom
+R2,Bottom,31.2,1.81,0,R_0402,5.1k,geom
+D62,Bottom,22.36,37.34,0,D_SOD123FL,MBR120LSFT1G,geom
+D63,Bottom,19.2,36.6,90,D_SOD123FL,SMF5.0A,manual
+C32,Bottom,16.3,37.04,90,C_0603,100nF,geom
+C33,Bottom,14.78,37.04,90,C_0603,100pF,geom
+L5,Bottom,12.89,35.39,90,L_1206,22uH,geom
+L4,Bottom,9.2,32.64,90,L_0603,68nH,geom
+D59,Bottom,7.8,30.2,90,D_ESD,PESD5V0F1BL,manual
+C25,Bottom,9.96,30.48,0,C_0603,100pF,geom
+J7,Bottom,4.33,30.48,0,MMCX,MMCX,manual
+D16,Bottom,22.36,8.01,0,D_SOD123FL,MBR120LSFT1G,geom
+D15,Bottom,18.3,7.2,90,D_SOD123FL,SMF5.0A,manual
+C3,Bottom,16.3,7.63,90,C_0603,100nF,geom
+C4,Bottom,14.78,7.63,90,C_0603,100pF,geom
+L1,Bottom,12.89,9.29,90,L_1206,22uH,geom
+L2,Bottom,9.2,11.32,90,L_0603,68nH,geom
+D19,Bottom,7.8,13.9,90,D_ESD,PESD5V0F1BL,manual
+C11,Bottom,9.98,13.48,0,C_0603,100pF,geom
+J5,Bottom,4.33,13.48,0,MMCX,MMCX,manual
+D60,Bottom,12.3,30.2,90,D_ESD,ESD diode,manual
+D54,Bottom,30.57,27.6,90,D_ESD,ESD diode,array
+D53,Bottom,31.84,27.6,90,D_ESD,ESD diode,array
+D52,Bottom,33.11,27.6,90,D_ESD,ESD diode,array
+D51,Bottom,34.38,27.6,90,D_ESD,ESD diode,array
+D50,Bottom,35.65,27.6,90,D_ESD,ESD diode,array
+D49,Bottom,36.92,27.6,90,D_ESD,ESD diode,array
+D48,Bottom,38.19,27.6,90,D_ESD,ESD diode,array
+D47,Bottom,39.46,27.6,90,D_ESD,ESD diode,array
+D46,Bottom,40.73,27.6,90,D_ESD,ESD diode,array
+D57,Bottom,44.8,29.03,0,D_ESD,ESD diode,array
+D55,Bottom,44.8,27.76,0,D_ESD,ESD diode,array
+D43,Bottom,44.8,26.49,0,D_ESD,ESD diode,array
+D42,Bottom,44.8,25.22,0,D_ESD,ESD diode,array
+D40,Bottom,44.8,23.95,0,D_ESD,ESD diode,array
+D39,Bottom,44.8,22.68,0,D_ESD,ESD diode,array
+D37,Bottom,44.8,21.41,0,D_ESD,ESD diode,array
+D36,Bottom,44.8,20.14,0,D_ESD,ESD diode,array
+D34,Bottom,44.8,18.87,0,D_ESD,ESD diode,array
+D41,Bottom,21.4,24.0,0,D_ESD,ESD diode,label
+D44,Bottom,21.4,26.5,0,D_ESD,ESD diode,array
+D56,Bottom,21.4,27.77,0,D_ESD,ESD diode,array
+D58,Bottom,21.4,29.04,0,D_ESD,ESD diode,array
+D32,Bottom,30.57,17.95,90,D_ESD,ESD diode,array
+D31,Bottom,31.84,17.95,90,D_ESD,ESD diode,array
+D30,Bottom,33.11,17.95,90,D_ESD,ESD diode,array
+D29,Bottom,34.38,17.95,90,D_ESD,ESD diode,array
+D28,Bottom,35.65,17.95,90,D_ESD,ESD diode,array
+D27,Bottom,36.92,17.95,90,D_ESD,ESD diode,array
+D26,Bottom,38.19,17.95,90,D_ESD,ESD diode,array
+D25,Bottom,39.46,17.95,90,D_ESD,ESD diode,array
+D24,Bottom,40.73,17.95,90,D_ESD,ESD diode,array
+D38,Bottom,21.4,21.4,0,D_ESD,ESD diode,label
+D35,Bottom,21.4,18.94,0,D_ESD,ESD diode,array
+D23,Bottom,21.4,17.67,0,D_ESD,ESD diode,array
+D21,Bottom,21.4,16.4,0,D_ESD,ESD diode,array
+D18,Bottom,12.3,13.9,90,D_ESD,ESD diode,manual
+D22,Bottom,44.8,17.6,0,D_ESD,ESD diode,array
+D17,Bottom,43.8,8.2,0,D_SOD123FL,SMF5.0A,manual
+R70,Bottom,30.57,34.4,90,R_0402,0,array
+R69,Bottom,31.84,34.4,90,R_0402,0,array
+R68,Bottom,33.11,34.4,90,R_0402,0,array
+R67,Bottom,34.38,34.4,90,R_0402,0,array
+R66,Bottom,35.65,34.4,90,R_0402,0,array
+R65,Bottom,36.92,34.4,90,R_0402,NC,array
+R64,Bottom,38.19,34.4,90,R_0402,NC,array
+R63,Bottom,39.46,34.4,90,R_0402,33,array
+R62,Bottom,40.73,34.4,90,R_0402,NC,array
+R55,Bottom,46.72,29.71,0,R_0402,0,array
+R51,Bottom,46.72,28.44,0,R_0402,0,array
+R48,Bottom,46.72,27.17,0,R_0402,0,array
+R47,Bottom,46.72,25.9,0,R_0402,0,array
+R44,Bottom,46.72,24.63,0,R_0402,0,array
+R42,Bottom,46.72,23.36,0,R_0402,0,array
+R39,Bottom,46.72,22.09,0,R_0402,0,array
+R37,Bottom,46.72,20.82,0,R_0402,33,array
+R35,Bottom,46.72,19.55,0,R_0402,33,array
+R13,Bottom,40.73,11.08,90,R_0402,33,array
+R14,Bottom,39.46,11.08,90,R_0402,33,array
+R15,Bottom,38.19,11.08,90,R_0402,0,array
+R16,Bottom,36.92,11.08,90,R_0402,0,array
+R17,Bottom,35.65,11.08,90,R_0402,0,array
+R18,Bottom,34.38,11.08,90,R_0402,0,array
+R19,Bottom,33.11,11.08,90,R_0402,0,array
+R20,Bottom,31.84,11.08,90,R_0402,0,array
+R21,Bottom,30.57,11.08,90,R_0402,0,array
+R28,Bottom,18.2,16.98,0,R_0402,NC,array
+R31,Bottom,18.2,18.26,0,R_0402,NC,array
+R34,Bottom,18.2,19.54,0,R_0402,NC,array
+R40,Bottom,18.82,21.48,0,R_0402,NC,geom
+R45,Bottom,18.82,24.02,0,R_0402,NC,geom
+R49,Bottom,18.2,26.7,0,R_0402,NC,array
+R52,Bottom,18.2,27.98,0,R_0402,NC,array
+R56,Bottom,18.87,29.1,0,R_0402,NC,geom
+R29,Bottom,15.31,16.79,0,R_0402,NC,geom
+C21,Bottom,15.32,20.33,0,C_0603,NC,geom
+C22,Bottom,15.32,21.86,0,C_0603,NC,geom
+D33,Bottom,15.3,18.5,90,D_SOD523,TVS diode (NC),manual
+R54,Bottom,15.31,28.34,0,R_0402,NC,geom
+C23,Bottom,15.32,23.39,0,C_0603,NC,geom
+C24,Bottom,15.32,24.89,0,C_0603,NC,geom
+D45,Bottom,15.3,26.67,90,D_SOD523,TVS diode (NC),manual
+R27,Bottom,46.84,16.01,0,R_0805,0,geom
+C17,Bottom,43.3,16.28,0,C_0603,100pF,geom
+C13,Bottom,43.3,14.75,0,C_0603,100nF,geom
+C7,Bottom,43.28,10.18,0,C_0603,10uF,geom
+C9,Bottom,43.3,13.22,0,C_0603,10uF,geom
+C8,Bottom,43.3,11.71,0,C_0603,10uF,geom
+X5,Top,10.2,4.7,0,MH_INNER_2.5,Mounting hole inner (GND),photo-measured
+X6,Top,56.1,4.7,0,MH_INNER_2.5,Mounting hole inner (GND),photo-measured
+X7,Top,10.2,40.4,0,MH_INNER_2.5,Mounting hole inner (GND),photo-measured
+X8,Top,56.1,40.4,0,MH_INNER_2.5,Mounting hole inner (GND),photo-measured

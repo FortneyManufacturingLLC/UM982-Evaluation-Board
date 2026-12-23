@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "um982eb")(type "KiCad")(uri "${KIPRJMOD}/um982eb.kicad_sym")(options "")(descr "UM982eb reconstructed symbols"))
+)
