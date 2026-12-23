@@ -78,7 +78,9 @@ def dump_text(board, item):
     t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
     if item.get("angle"):
         t.SetTextAngleDegrees(item["angle"])
-    if item.get("mirror"):
+    if (item["layer"] == "B") or item.get("mirror"):
+        # Bottom-side board text is stored mirrored in board coordinates so it reads
+        # normally when viewed from the underside.
         t.SetMirrored(True)
     shape = t.GetEffectiveTextShape(True)
     raw = shape.Format()

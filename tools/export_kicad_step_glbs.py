@@ -9,7 +9,9 @@ libraries plus the repository's ``carrier-footprints/3d`` STEP standoffs.
 Outputs (relative to the repository root):
   models/um982eb_extras.glb         J1/J2 MMCX PPS jacks + J3/J4/J8/J9 debug headers
   models/um982_header_variants.glb  2x10 centre male header overlay (J6_2x10)
-  models/um982_carrier_hw.glb       real STEP standoffs + 2x14/2x10 female sockets
+  models/um982_carrier_hw.glb       LCSC SMT standoffs + 2x14/2x10 female sockets
+                                    (LCSC C56596886/C56596882 male, C22436146/C22373861 female,
+                                     C5221846/C5301783 SMTSOM SMT standoffs)
 
 The script writes temporary KiCad 8-format boards, calls ``kicad-cli pcb export
 glb``, then keeps only the named footprint nodes and packs the binary buffers
@@ -301,8 +303,10 @@ def main():
     cli = find_kicad_cli()
     paths = {k: model_path(v) for k, v in STD_MODELS.items()}
     standoff = {
-        "2p5": model_path(ROOT / "carrier-footprints" / "3d" / "solder_in_standoff_2p5mm.step"),
-        "7p6": model_path(ROOT / "carrier-footprints" / "3d" / "solder_in_standoff_7p6mm.step"),
+        # LCSC C5301783 SMTSOM310BTR (M3x5.56xL1+1.53 = 2.53 mm) and
+        # LCSC C5221846 SMTSOM360BTR (M3x5.56xL6+1.53 = 7.53 mm) SMT standoffs.
+        "2p5": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom310btr.step"),
+        "7p6": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom360btr.step"),
     }
     with tempfile.TemporaryDirectory(prefix="um982-step-glb-") as td:
         work = Path(td)

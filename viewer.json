@@ -9,7 +9,7 @@
     ],
     "kicker": "UM982EB / CARRIER",
     "heading_html": "Carrier <span>configurator</span>",
-    "lead_html": "Configure the UM982eb evaluation board, its J6 header, optional PPS and debug connectors, antenna clearance, carrier mounting holes and carrier interface. The detailed carrier PCB, real STEP standoffs, headers and downloads follow the selection.",
+    "lead_html": "Configure the UM982eb evaluation board (reference reconstruction; its BOM is not cost-reduced), its J6 header, optional PPS and debug connectors, antenna clearance, carrier mounting holes and carrier interface. The carrier uses cheap LCSC hardware: YXY 2x14/2x10 male headers, HC-PM200 4.3H female sockets and YIYUAN SMTSOM SMT standoffs.",
     "specs": [
       {
         "label": "Eval board",
@@ -29,7 +29,7 @@
       "Scroll to zoom"
     ],
     "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
-    "note_html": "The demo carrier has detailed copper pours/traces, vias, fiducials and KiCad stroke-font silkscreen. Female-header interfaces lift the evaluation board 7.6 mm; direct-solder interfaces lift it 2.5 mm and automatically add J5/J7 antenna clearance holes. Debug headers can pass through holes or mate to carrier female standoffs; the PPS MMCX jacks are optional. Hole positions and 3D models are reconstruction references; verify against physical parts before fabrication.",
+    "note_html": "The demo carrier has detailed copper pours/traces, vias, fiducials and KiCad stroke-font silkscreen. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5221846 SMTSOM360BTR (7.53 mm, female option) and C5301783 SMTSOM310BTR (2.53 mm, direct-solder option) on 6.0 mm SMD pads. Female-header interfaces lift the board 7.6 mm; direct-solder interfaces lift it 2.5 mm and automatically add J5/J7 antenna clearance holes. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
     "count_noun": "layers visible",
     "stage_badge": "UM982EB carrier configurator"
   },
@@ -176,26 +176,26 @@
       "default": "female_2x14",
       "section": "Carrier footprint",
       "wide": true,
-      "help": "Direct-solder interfaces add J5/J7 antenna clearance holes automatically; female interfaces lift the board 7.6 mm.",
+      "help": "LCSC hardware: female C22436146 (2x14) / C22373861 (2x10, 4.3H) on 7.53 mm SMT standoffs; direct-solder uses holes plus 2.53 mm SMT standoffs and adds J5/J7 antenna clearance holes.",
       "options": [
         {
           "value": "female_2x14",
-          "label": "2x14 female standoff (7.6 mm)",
+          "label": "2x14 female (C22436146) + SMT standoffs",
           "code": "F2x14"
         },
         {
           "value": "female_2x10",
-          "label": "2x10 female standoff (7.6 mm)",
+          "label": "2x10 female (C22373861) + SMT standoffs",
           "code": "F2x10"
         },
         {
           "value": "holes_2x14",
-          "label": "2x14 direct-solder holes (2.5 mm)",
+          "label": "2x14 direct-solder holes + SMT standoffs",
           "code": "H2x14"
         },
         {
           "value": "holes_2x10",
-          "label": "2x10 direct-solder holes (2.5 mm)",
+          "label": "2x10 direct-solder holes + SMT standoffs",
           "code": "H2x10"
         }
       ]
@@ -685,6 +685,13 @@
       ]
     },
     {
+      "id": "eval_surfaces",
+      "glb": "models/um982eb_surface.glb",
+      "when": {
+        "show_board": true
+      }
+    },
+    {
       "id": "eval_main",
       "glb": "models/um982eb.glb",
       "exclude_nodes": [
@@ -755,12 +762,12 @@
   ],
   "attachments": [
     {
-      "id": "solder_in_standoff_2p5mm.step",
-      "path": "carrier-footprints/3d/solder_in_standoff_2p5mm.step"
+      "id": "smt_standoff_smtsom310btr.step",
+      "path": "carrier-footprints/3d/smt_standoff_smtsom310btr.step"
     },
     {
-      "id": "solder_in_standoff_7p6mm.step",
-      "path": "carrier-footprints/3d/solder_in_standoff_7p6mm.step"
+      "id": "smt_standoff_smtsom360btr.step",
+      "path": "carrier-footprints/3d/smt_standoff_smtsom360btr.step"
     }
   ],
   "downloads": [
@@ -784,7 +791,7 @@
       "zip_filename": "{carrier_config}.kicad_mod",
       "assets_field": "assets",
       "asset_prefix": "3d/",
-      "readme": "UM982EB carrier footprint - Fortney Manufacturing LLC\nLicense: CERN-OHL-S-2.0 (hardware/CAD)\n\nConfigurations:\n  PCB:                 {pcb_config}\n  Carrier footprint:   {carrier_config}\n  Interface:           {interface} (female interfaces lift the eval board 7.6 mm;\n                        direct-solder interfaces lift it 2.5 mm and include J5/J7 antenna clearance holes)\n  Mounting holes:      outer={outer}; inner={inner}; medium={medium}\n  Debug ports:         {debug_iface}\n\nFiles:\n  UM982EB_Carrier.kicad_mod  - configured footprint, origin at eval-board centre\n  3d/*.step                  - solder-in standoff model(s) referenced by the footprint\n\nThe footprint references solder-in standoffs as ${KIPRJMOD}/3d/solder_in_standoff_*.step.\nCopy the 3d folder next to your KiCad project as 3d/. Interface and debug female models use\nthe standard KiCad 3D library under ${KICAD9_3DMODEL_DIR}/Connector_PinSocket_*.\nVerify hole positions, mating heights and footprints against physical parts before fab.\n"
+      "readme": "UM982EB carrier footprint - Fortney Manufacturing LLC\nLicense: CERN-OHL-S-2.0 (hardware/CAD)\n\nConfigurations:\n  PCB:                 {pcb_config}\n  Carrier footprint:   {carrier_config}\n  Interface:           {interface} (female interfaces lift the eval board 7.6 mm;\n                        direct-solder interfaces lift it 2.5 mm and include J5/J7 antenna clearance holes)\n  Mounting holes:      outer={outer}; inner={inner}; medium={medium}\n  Debug ports:         {debug_iface}\n  Carrier hardware:    LCSC\n    J6 2x14 female socket: C22436146 HC-PM200-4.3H-2x14PZ (verify 4.3 mm body engagement)\n    J6 2x10 female socket: C22373861 HC-PM200-4.3H-2x10PZ (verify 4.3 mm body engagement)\n    J6 2x14 male header:   C56596886 YXY-PZ2.0-2X14PIN-DIP\n    J6 2x10 male header:   C56596882 YXY-PZ2.0-2X10PIN-DIP\n    SMT standoff 7.53 mm:  C5221846 SMTSOM360BTR (M3x5.56xL6+1.53mm)\n    SMT standoff 2.53 mm:  C5301783 SMTSOM310BTR (M3x5.56xL1+1.53mm)\n\nFiles:\n  UM982EB_Carrier.kicad_mod  - configured footprint, origin at eval-board centre\n  3d/*.step                  - LCSC SMT standoff model(s) referenced by the footprint\n\nThe footprint references SMT standoffs as ${KIPRJMOD}/3d/smt_standoff_*.step. Standoff pads\nare 6.0 mm SMD pads (no plated through-hole). Copy the 3d folder next to your KiCad project\nas 3d/. Interface and debug female models use the standard KiCad 3D library under\n${KICAD9_3DMODEL_DIR}/Connector_PinSocket_*; the eval board itself is a reference\nreconstruction and its BOM is intentionally not cost-reduced.\nVerify hole positions, mating heights and footprints against physical parts before fab.\n"
     },
     {
       "id": "visible_model",
@@ -798,7 +805,15 @@
     "default_view": "iso",
     "padding": 1.16,
     "zoom_min_m": 0.02,
-    "zoom_max_m": 2.0
+    "zoom_max_m": 2.0,
+    "views": {
+      "bottom": {
+        "label": "Bottom",
+        "theta": 0.0,
+        "phi": -1.34,
+        "zoom": 1.04
+      }
+    }
   },
   "build": {
     "outputs": [

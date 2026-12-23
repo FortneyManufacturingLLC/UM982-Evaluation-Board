@@ -45,6 +45,16 @@ SILVER_DARK = (0.33, 0.35, 0.37)
 DARK = (0.014, 0.015, 0.017)
 BLACK = (0.020, 0.022, 0.026)
 
+# LCSC carrier hardware (cheap sourced parts; eval board itself is reference-only)
+LCSC_MALE_2X14 = "C56596886 YXY-PZ2.0-2X14PIN-DIP"
+LCSC_MALE_2X10 = "C56596882 YXY-PZ2.0-2X10PIN-DIP"
+LCSC_FEMALE_2X14 = "C22436146 HC-PM200-4.3H-2x14PZ"
+LCSC_FEMALE_2X10 = "C22373861 HC-PM200-4.3H-2x10PZ"
+LCSC_STANDOFF_FEMALE = "C5221846 SMTSOM360BTR (M3x5.56xL6+1.53mm, 7.53mm)"
+LCSC_STANDOFF_LOW = "C5301783 SMTSOM310BTR (M3x5.56xL1+1.53mm, 2.53mm)"
+SMT_STANDOFF_FEMALE_FILE = "smt_standoff_smtsom360btr.step"
+SMT_STANDOFF_LOW_FILE = "smt_standoff_smtsom310btr.step"
+
 
 class Scene:
     """Tiny triangle-soup GLB scene builder (coordinates supplied in mm, exported in m)."""
@@ -508,6 +518,11 @@ def pad_pth(num, x, y, size, drill, shape, key):
             f'(drill {drill:.3f}) (layers "*.Cu" "*.Mask") (uuid "{uid(key)}"))')
 
 
+def pad_smd(num, x, y, size, shape, key):
+    return (f'  (pad "{num}" smd {shape} (at {x:.3f} {y:.3f}) (size {size:.3f} {size:.3f}) '
+            f'(layers "F.Cu" "F.Mask" "F.Paste") (uuid "{uid(key)}"))')
+
+
 def model(model_path, x, y, rotate=(0, 0, 0)):
     """KiCad footprint 3D model offset from footprint-local (x, y) coordinates."""
     return (f'  (model "{model_path}"\n'
@@ -551,7 +566,10 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
     is_female = interface.startswith("female")
     pins = 14 if interface.endswith("2x14") else 10
     rows = list(range(14)) if pins == 14 else J6_ROWS_2X10
-    stand_tag = "7p6mm" if is_female else "2p5mm"
+    stand_file = SMT_STANDOFF_FEMALE_FILE if is_female else SMT_STANDOFF_LOW_FILE
+    standoff_desc = LCSC_STANDOFF_FEMALE if is_female else LCSC_STANDOFF_LOW
+    female_part = LCSC_FEMALE_2X14 if pins == 14 else LCSC_FEMALE_2X10
+    male_part = LCSC_MALE_2X14 if pins == 14 else LCSC_MALE_2X10
     low_lift = not is_female
     fname = f"UM982EB_Carrier_{interface}_{outer_mode}_{inner_mode}_{medium_mode}_{debug_iface}"
     lines = [
@@ -562,8 +580,9 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
         '  (layer "F.Cu")',
         (f'  (descr "UM982eb carrier mount: {interface}; holes outer={outer_mode}, inner={inner_mode}, '
          f'medium={medium_mode}; debug={debug_iface}; '
-         + ('direct-solder 2.5 mm lift with J3-J9 pass-through/debug option and automatic J5/J7 antenna clearance holes' if low_lift
-            else 'female-header 7.6 mm lift with compatibility for optional J3-J9 debug sockets')
+         + ('direct-solder 2.5 mm lift with SMT standoffs ' + standoff_desc + ', J3-J9 pass-through/debug option and automatic J5/J7 antenna clearance holes'
+            if low_lift
+            else 'female-header 7.6 mm lift with LCSC 4.3H socket ' + female_part + ' (verify engagement), SMT standoffs ' + standoff_desc + ' and J3-J9 debug sockets')
          + '; eval-board outline 71.08 x 45.47 mm. Origin = eval-board centre. Copy carrier-footprints/3d into your project 3d/ folder.")'),
         '  (tags "UM982eb carrier mounting footprint configured")',
         '  (attr exclude_from_pos_files exclude_from_bom)',
@@ -581,6 +600,8 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
         fp_text("UM982eb V1.0 outline 71.08 x 45.47 mm", 0, -21.535, "F.Fab", 0.8, 0.12, key + "t1"),
         fp_text("U1 UM982", -2.42, -0.705, "F.Fab", 0.9, 0.12, key + "t2"),
         fp_text(f"J6 {interface} P2.0 / DBG {debug_iface}", 32.46, -0.035, "F.Fab", 0.55, 0.09, key + "t3"),
+        fp_text(f"LCSC J6: {(female_part if is_female else male_part)}", 32.46, 1.3, "F.Fab", 0.42, 0.07, key + "t4"),
+        fp_text(f"LCSC standoff: {standoff_desc}", 32.46, 2.4, "F.Fab", 0.42, 0.07, key + "t5"),
     ]
     # Mounting-hole groups use footprint-local coordinates (origin = eval-board centre).
     hole_sets = [("outer", outer, outer_mode, 3.4), ("inner", inner, inner_mode, 2.5),
@@ -594,9 +615,10 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
             if mode == "hole":
                 lines.append(pad_npth(px, py, drill, f"{key}-{gname}-{hi}"))
             else:
-                pad_d = drill + 2.1
-                lines.append(pad_pth("", px, py, pad_d, drill, "circle", f"{key}-{gname}-{hi}"))
-                models_to_add.append(model(f"${{KIPRJMOD}}/3d/solder_in_standoff_{stand_tag}.step", px, py))
+                # LCSC YIYUAN SMTSOM SMT standoff: solder to a 6.0 mm SMD pad
+                # (no plated through-hole; the threaded bore is in the standoff).
+                lines.append(pad_smd("", px, py, 6.0, "circle", f"{key}-{gname}-{hi}"))
+                models_to_add.append(model(f"${{KIPRJMOD}}/3d/{stand_file}", px, py))
     # Automatic J5/J7 clearance holes for direct-solder (2.5 mm) interfaces.
     if low_lift:
         for hi, (x, z) in enumerate((J5_POS, J7_POS)):
@@ -632,7 +654,7 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
     lines.append(")")
     assets = []
     if any(m in ("standoff",) for m in (outer_mode, inner_mode, medium_mode)):
-        assets.append(f"solder_in_standoff_{stand_tag}.step")
+        assets.append(stand_file)
     # KiCad 8/9 accept footprints without element UUIDs; omitting them keeps the
     # prebuilt configuration library compact (KiCad regenerates them on save).
     text = re.sub(r'\s*\(uuid "[^"]+"\)', "", "\n".join(lines) + "\n")
@@ -716,6 +738,7 @@ for g in ("outer", "inner", "medium"):
               when={"interface": HOLES_HIGH, g: "standoff"}, translation=HIGH),
     ]
 layers += [
+    layer("eval_surfaces", "models/um982eb_surface.glb", when={"show_board": True}),
     layer("eval_main", "models/um982eb.glb", exclude=["J6"], when={"show_board": True}),
     layer("eval_pps_j1", "models/um982eb_extras.glb", ["J1"], when={"show_board": True, "pps_j1": True}),
     layer("eval_pps_j2", "models/um982eb_extras.glb", ["J2"], when={"show_board": True, "pps_j2": True}),
@@ -735,13 +758,22 @@ readme = (
     "  Interface:           {interface} (female interfaces lift the eval board 7.6 mm;\n"
     "                        direct-solder interfaces lift it 2.5 mm and include J5/J7 antenna clearance holes)\n"
     "  Mounting holes:      outer={outer}; inner={inner}; medium={medium}\n"
-    "  Debug ports:         {debug_iface}\n\n"
+    "  Debug ports:         {debug_iface}\n"
+    "  Carrier hardware:    LCSC\n"
+    "    J6 2x14 female socket: C22436146 HC-PM200-4.3H-2x14PZ (verify 4.3 mm body engagement)\n"
+    "    J6 2x10 female socket: C22373861 HC-PM200-4.3H-2x10PZ (verify 4.3 mm body engagement)\n"
+    "    J6 2x14 male header:   C56596886 YXY-PZ2.0-2X14PIN-DIP\n"
+    "    J6 2x10 male header:   C56596882 YXY-PZ2.0-2X10PIN-DIP\n"
+    "    SMT standoff 7.53 mm:  C5221846 SMTSOM360BTR (M3x5.56xL6+1.53mm)\n"
+    "    SMT standoff 2.53 mm:  C5301783 SMTSOM310BTR (M3x5.56xL1+1.53mm)\n\n"
     "Files:\n"
     "  UM982EB_Carrier.kicad_mod  - configured footprint, origin at eval-board centre\n"
-    "  3d/*.step                  - solder-in standoff model(s) referenced by the footprint\n\n"
-    "The footprint references solder-in standoffs as ${KIPRJMOD}/3d/solder_in_standoff_*.step.\n"
-    "Copy the 3d folder next to your KiCad project as 3d/. Interface and debug female models use\n"
-    "the standard KiCad 3D library under ${KICAD9_3DMODEL_DIR}/Connector_PinSocket_*.\n"
+    "  3d/*.step                  - LCSC SMT standoff model(s) referenced by the footprint\n\n"
+    "The footprint references SMT standoffs as ${KIPRJMOD}/3d/smt_standoff_*.step. Standoff pads\n"
+    "are 6.0 mm SMD pads (no plated through-hole). Copy the 3d folder next to your KiCad project\n"
+    "as 3d/. Interface and debug female models use the standard KiCad 3D library under\n"
+    "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_*; the eval board itself is a reference\n"
+    "reconstruction and its BOM is intentionally not cost-reduced.\n"
     "Verify hole positions, mating heights and footprints against physical parts before fab.\n"
 )
 
@@ -752,7 +784,7 @@ manifest = {
         "eyebrow": ["Open hardware", "KiCad 9", "CERN-OHL-S-2.0"],
         "kicker": "UM982EB / CARRIER",
         "heading_html": "Carrier <span>configurator</span>",
-        "lead_html": "Configure the UM982eb evaluation board, its J6 header, optional PPS and debug connectors, antenna clearance, carrier mounting holes and carrier interface. The detailed carrier PCB, real STEP standoffs, headers and downloads follow the selection.",
+        "lead_html": "Configure the UM982eb evaluation board (reference reconstruction; its BOM is not cost-reduced), its J6 header, optional PPS and debug connectors, antenna clearance, carrier mounting holes and carrier interface. The carrier uses cheap LCSC hardware: YXY 2x14/2x10 male headers, HC-PM200 4.3H female sockets and YIYUAN SMTSOM SMT standoffs.",
         "specs": [
             {"label": "Eval board", "value": "71.08 &times; 45.47 mm"},
             {"label": "Carrier", "value": "96 &times; 66 mm"},
@@ -760,7 +792,7 @@ manifest = {
         ],
         "hints": ["Drag to orbit", "Scroll to zoom"],
         "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
-        "note_html": "The demo carrier has detailed copper pours/traces, vias, fiducials and KiCad stroke-font silkscreen. Female-header interfaces lift the evaluation board 7.6 mm; direct-solder interfaces lift it 2.5 mm and automatically add J5/J7 antenna clearance holes. Debug headers can pass through holes or mate to carrier female standoffs; the PPS MMCX jacks are optional. Hole positions and 3D models are reconstruction references; verify against physical parts before fabrication.",
+        "note_html": "The demo carrier has detailed copper pours/traces, vias, fiducials and KiCad stroke-font silkscreen. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5221846 SMTSOM360BTR (7.53 mm, female option) and C5301783 SMTSOM310BTR (2.53 mm, direct-solder option) on 6.0 mm SMD pads. Female-header interfaces lift the board 7.6 mm; direct-solder interfaces lift it 2.5 mm and automatically add J5/J7 antenna clearance holes. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
         "count_noun": "layers visible",
         "stage_badge": "UM982EB carrier configurator",
     },
@@ -804,12 +836,12 @@ manifest = {
          ]},
         {"id": "interface", "type": "select", "label": "J6 carrier interface", "default": "female_2x14",
          "section": "Carrier footprint", "wide": True,
-         "help": "Direct-solder interfaces add J5/J7 antenna clearance holes automatically; female interfaces lift the board 7.6 mm.",
+         "help": "LCSC hardware: female C22436146 (2x14) / C22373861 (2x10, 4.3H) on 7.53 mm SMT standoffs; direct-solder uses holes plus 2.53 mm SMT standoffs and adds J5/J7 antenna clearance holes.",
          "options": [
-             {"value": "female_2x14", "label": "2x14 female standoff (7.6 mm)", "code": "F2x14"},
-             {"value": "female_2x10", "label": "2x10 female standoff (7.6 mm)", "code": "F2x10"},
-             {"value": "holes_2x14", "label": "2x14 direct-solder holes (2.5 mm)", "code": "H2x14"},
-             {"value": "holes_2x10", "label": "2x10 direct-solder holes (2.5 mm)", "code": "H2x10"},
+             {"value": "female_2x14", "label": "2x14 female (C22436146) + SMT standoffs", "code": "F2x14"},
+             {"value": "female_2x10", "label": "2x10 female (C22373861) + SMT standoffs", "code": "F2x10"},
+             {"value": "holes_2x14", "label": "2x14 direct-solder holes + SMT standoffs", "code": "H2x14"},
+             {"value": "holes_2x10", "label": "2x10 direct-solder holes + SMT standoffs", "code": "H2x10"},
          ]},
         {"id": "debug_iface", "type": "select", "label": "Debug port carrier option", "default": "none",
          "section": "Carrier footprint", "wide": True,
@@ -828,8 +860,8 @@ manifest = {
     ],
     "layers": layers,
     "attachments": [
-        {"id": "solder_in_standoff_2p5mm.step", "path": "carrier-footprints/3d/solder_in_standoff_2p5mm.step"},
-        {"id": "solder_in_standoff_7p6mm.step", "path": "carrier-footprints/3d/solder_in_standoff_7p6mm.step"},
+        {"id": SMT_STANDOFF_LOW_FILE, "path": f"carrier-footprints/3d/{SMT_STANDOFF_LOW_FILE}"},
+        {"id": SMT_STANDOFF_FEMALE_FILE, "path": f"carrier-footprints/3d/{SMT_STANDOFF_FEMALE_FILE}"},
     ],
     "downloads": [
         {"id": "carrier_footprint", "kind": "text", "label": "Carrier footprint (.kicad_mod)",
@@ -845,7 +877,8 @@ manifest = {
         {"id": "visible_model", "kind": "visible_glb", "label": "Current view 3D model (.glb)",
          "filename": "{pcb_config}_{carrier_config}.glb"},
     ],
-    "camera": {"fov": 32, "default_view": "iso", "padding": 1.16, "zoom_min_m": 0.02, "zoom_max_m": 2.0},
+    "camera": {"fov": 32, "default_view": "iso", "padding": 1.16, "zoom_min_m": 0.02, "zoom_max_m": 2.0,
+               "views": {"bottom": {"label": "Bottom", "theta": 0.0, "phi": -1.34, "zoom": 1.04}}},
     "build": {"outputs": ["docs/index.html"]},
 }
 (ROOT / "viewer.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
