@@ -1,0 +1,66 @@
+{
+  "schema": "fortney.hardware-viewer/v1",
+  "page": {
+    "title": "UM982 Evaluation Board | FortneyMFG",
+    "eyebrow": [
+      "Open hardware",
+      "KiCad 9",
+      "CERN-OHL-S-2.0"
+    ],
+    "kicker": "UM982EB",
+    "heading_html": "Evaluation <span>board</span>",
+    "lead_html": "Unofficial KiCad reconstruction of the Unicore UM982eb dual-antenna RTK GNSS evaluation board. 71.08 &times; 45.47 mm, 4-layer, placement/silkscreen complete, copper routing not yet finished. Drag to orbit the board and scroll to zoom.",
+    "specs": [
+      {
+        "label": "Board",
+        "value": "71.08 &times; 45.47 mm"
+      },
+      {
+        "label": "Layers",
+        "value": "4"
+      },
+      {
+        "label": "Parts",
+        "value": "223 components"
+      }
+    ],
+    "hints": [
+      "Drag to orbit",
+      "Scroll to zoom"
+    ],
+    "note_html": "GLB exported from the KiCad board with standard KiCad 3D models and the first-party UM982 STEP model. This is a mechanical/assembly reference, not a routed production board; see README for the reconstruction status.",
+    "count_noun": "layers visible"
+  },
+  "groups": [
+    {
+      "id": "board",
+      "title": "Board assembly",
+      "items": [
+        {
+          "id": "um982eb",
+          "label": "UM982eb evaluation board",
+          "tag": "KiCad GLB",
+          "tag_style": "navy",
+          "meta": [
+            "U1 UM982 dual-antenna RTK GNSS module &middot; 14 indicator LEDs &middot; dual U.FL &middot; 2&times;14 2.0 mm host header",
+            "Board outline from the official drawing; bottom-side placement reconstructed from manual views."
+          ],
+          "glb": "models/um982eb.glb",
+          "default": true,
+          "solo": false,
+          "show_id": false
+        }
+      ]
+    }
+  ],
+  "camera": {
+    "fov": 32,
+    "default_view": "iso",
+    "padding": 1.18
+  },
+  "build": {
+    "outputs": [
+      "docs/index.html"
+    ]
+  }
+}
