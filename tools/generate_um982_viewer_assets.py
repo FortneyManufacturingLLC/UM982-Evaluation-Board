@@ -319,14 +319,61 @@ def build_carrier_board():
     s = Scene()
     board = "carrier_pcb"
 
-    # Substrate: rounded 96 x 66 mm board, 1.6 mm thick, top at y = 0.
-    outline = rounded_rect_pts(BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1, 4.0, n=10)
-    s.prism(board, PCB_GREEN, PCB_EDGE, PCB_GREEN, outline, -1.6, 0.0)
+    # Real drill cutouts in the carrier substrate for the 12 mounting holes and
+    # the two J5/J7 antenna pass-through holes.  The hole/pour faces are
+    # triangulated with those cutouts; hole modes show the actual through-hole,
+    # while no-hole/standoff/SMT modes overlay a matching green plug.
+    def circle_pts(cx, cz, r, sides=20):
+        return [(cx + r * math.cos(2 * math.pi * i / sides),
+                 cz + r * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
 
-    # Ground pours on F.Cu and B.Cu (inset from the edge).
+    def triangulate_with_holes(outer_pts, hole_polys):
+        from shapely.geometry import Polygon
+        from shapely import constrained_delaunay_triangles
+        poly = Polygon(outer_pts, hole_polys)
+        tris = constrained_delaunay_triangles(poly)
+        out = []
+        for t in tris.geoms:
+            coords = list(t.exterior.coords)
+            if len(coords) >= 4 and t.area > 1e-9:
+                out.append((coords[0], coords[1], coords[2]))
+        return out
+
+    outline = rounded_rect_pts(BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1, 4.0, n=10)
+    cutout_defs = []
+    for g in ("outer", "inner", "medium"):
+        gpts, gdrill = holes[g]
+        for (hx, hz) in gpts:
+            cutout_defs.append((hx, hz, gdrill / 2.0))
+    for (hx, hz) in (J5_POS, J7_POS):
+        cutout_defs.append((hx, hz, ANTENNA_HOLE_DRILL / 2.0))
+    cutout_circles = [circle_pts(hx, hz, r, 20) for hx, hz, r in cutout_defs]
+
+    for y, hint in ((0.0, (0, 1, 0)), (-1.6, (0, -1, 0))):
+        for (a, b, c) in triangulate_with_holes(outline, cutout_circles):
+            s.tri(board, PCB_GREEN, (a[0], y, a[1]), (b[0], y, b[1]), (c[0], y, c[1]), hint)
+    # Outer board edge walls.
+    ocx = sum(p[0] for p in outline) / len(outline)
+    ocz = sum(p[1] for p in outline) / len(outline)
+    for i in range(len(outline)):
+        p0 = outline[i]; p1 = outline[(i + 1) % len(outline)]
+        s.quad(board, PCB_EDGE, (p0[0], -1.6, p0[1]), (p1[0], -1.6, p1[1]),
+               (p1[0], 0.0, p1[1]), (p0[0], 0.0, p0[1]),
+               (p0[0] + p1[0] - 2 * ocx, 0, p0[1] + p1[1] - 2 * ocz))
+    # Through-hole side walls.
+    for (hx, hz, r), circ in zip(cutout_defs, cutout_circles):
+        for i in range(len(circ)):
+            p0 = circ[i]; p1 = circ[(i + 1) % len(circ)]
+            s.quad(board, PCB_EDGE, (p0[0], -1.6, p0[1]), (p1[0], -1.6, p1[1]),
+                   (p1[0], 0.0, p1[1]), (p0[0], 0.0, p0[1]),
+                   (hx - (p0[0] + p1[0]) / 2, 0, hz - (p0[1] + p1[1]) / 2))
+
+    # Ground pours on F.Cu and B.Cu (inset from the edge, with same cutouts).
     pour = rounded_rect_pts(BOARD_X0 + 0.9, BOARD_X1 - 0.9, BOARD_Z0 + 0.9, BOARD_Z1 - 0.9, 3.3, n=10)
-    s.flat_poly(board, PCB_POUR, pour, 0.003, (0, 1, 0))
-    s.flat_poly(board, PCB_POUR, pour, -1.603, (0, -1, 0))
+    pour_tris = triangulate_with_holes(pour, cutout_circles)
+    for y, hint in ((0.003, (0, 1, 0)), (-1.603, (0, -1, 0))):
+        for (a, b, c) in pour_tris:
+            s.tri(board, PCB_POUR, (a[0], y, a[1]), (b[0], y, b[1]), (c[0], y, c[1]), hint)
 
     # Perimeter guard/bus traces (three concentric rounded tracks) on both sides.
     for y, hint in ((0.006, (0, 1, 0)), (-1.606, (0, -1, 0))):
@@ -446,14 +493,18 @@ build_carrier_board()
 # ============================================================ configurable carrier overlay
 scene = Scene()
 
-# NPTH mounting holes (dark openings over the board)
+# Plugs that restore a solid board surface when a cutout option is not drilled.
 for group, (pts, drill) in holes.items():
     for hx, hz in pts:
-        scene.cylinder(f"holes_{group}", DARK, hx, hz, 0.006, 0.012, drill / 2.0 + 0.03, sides=32)
+        r = drill / 2.0 + 0.03
+        scene.disc(f"plugs_{group}", PCB_POUR, hx, hz, r, 0.0035, (0, 1, 0), sides=24)
+        scene.disc(f"plugs_{group}", PCB_POUR, hx, hz, r, -1.6035, (0, -1, 0), sides=24)
 
-# J5/J7 antenna-connector clearance holes (direct-solder / low-lift interfaces only)
+# J5/J7 antenna clearance cutouts exist only on direct-solder (low-lift)
+# carriers; female-header carriers plug them.
 for hx, hz in (J5_POS, J7_POS):
-    scene.cylinder("antenna_holes", DARK, hx, hz, 0.006, 0.012, ANTENNA_HOLE_DRILL / 2.0 + 0.03, sides=32)
+    scene.disc("plugs_antenna", PCB_POUR, hx, hz, ANTENNA_HOLE_DRILL / 2.0 + 0.03, 0.0035, (0, 1, 0), sides=24)
+    scene.disc("plugs_antenna", PCB_POUR, hx, hz, ANTENNA_HOLE_DRILL / 2.0 + 0.03, -1.6035, (0, -1, 0), sides=24)
 
 # J6 direct-solder plated holes
 for name, rows in (("iface_holes_2x14", list(range(14))), ("iface_holes_2x10", J6_ROWS_2X10)):
@@ -699,43 +750,49 @@ def layer(id_, glb, nodes=None, exclude=None, when=None, translation=None):
     return d
 
 
+def cwhen(**kw):
+    d = {"show_carrier": True}
+    d.update(kw)
+    return d
+
+
 layers = [
     layer("carrier_pcb_low", "models/um982_carrier_board.glb", ["carrier_pcb"],
-          when={"interface": HOLES_LOW}, translation=LOW),
+          when=cwhen(interface=HOLES_LOW), translation=LOW),
     layer("carrier_pcb_high", "models/um982_carrier_board.glb", ["carrier_pcb"],
-          when={"interface": HOLES_HIGH}, translation=HIGH),
+          when=cwhen(interface=HOLES_HIGH), translation=HIGH),
     layer("iface_holes_2x14", "models/um982_carrier.glb", ["iface_holes_2x14"],
-          when={"interface": ["holes_2x14"]}, translation=LOW),
+          when=cwhen(interface=["holes_2x14"]), translation=LOW),
     layer("iface_holes_2x10", "models/um982_carrier.glb", ["iface_holes_2x10"],
-          when={"interface": ["holes_2x10"]}, translation=LOW),
+          when=cwhen(interface=["holes_2x10"]), translation=LOW),
     layer("iface_female_2x14", "models/um982_carrier_hw.glb", ["J6F14"],
-          when={"interface": ["female_2x14"]}, translation=HIGH),
+          when=cwhen(interface=["female_2x14"]), translation=HIGH),
     layer("iface_female_2x10", "models/um982_carrier_hw.glb", ["J6F10"],
-          when={"interface": ["female_2x10"]}, translation=HIGH),
-    layer("antenna_clearance_low", "models/um982_carrier.glb", ["antenna_holes"],
-          when={"interface": HOLES_LOW}, translation=LOW),
+          when=cwhen(interface=["female_2x10"]), translation=HIGH),
+    layer("antenna_plug_high", "models/um982_carrier.glb", ["plugs_antenna"],
+          when=cwhen(interface=HOLES_HIGH), translation=HIGH),
     layer("debug_holes_low", "models/um982_carrier.glb", ["debug_holes"],
-          when={"interface": HOLES_LOW, "debug_iface": "hole"}, translation=LOW),
+          when=cwhen(interface=HOLES_LOW, debug_iface="hole"), translation=LOW),
     layer("debug_holes_high", "models/um982_carrier.glb", ["debug_holes"],
-          when={"interface": HOLES_HIGH, "debug_iface": "hole"}, translation=HIGH),
+          when=cwhen(interface=HOLES_HIGH, debug_iface="hole"), translation=HIGH),
     layer("debug_female_low", "models/um982_carrier.glb", ["debug_female_low"],
-          when={"interface": HOLES_LOW, "debug_iface": "standoff"}, translation=LOW),
+          when=cwhen(interface=HOLES_LOW, debug_iface="standoff"), translation=LOW),
     layer("debug_female_high", "models/um982_carrier.glb", ["debug_female_high"],
-          when={"interface": HOLES_HIGH, "debug_iface": "standoff"}, translation=HIGH),
+          when=cwhen(interface=HOLES_HIGH, debug_iface="standoff"), translation=HIGH),
 ]
 for g in ("outer", "inner", "medium"):
     prefix = HARDWARE_PREFIX[g]
     layers += [
-        layer(f"hole_{g}_low", "models/um982_carrier.glb", [f"holes_{g}"],
-              when={"interface": HOLES_LOW, g: "hole"}, translation=LOW),
-        layer(f"hole_{g}_high", "models/um982_carrier.glb", [f"holes_{g}"],
-              when={"interface": HOLES_HIGH, g: "hole"}, translation=HIGH),
+        layer(f"plug_{g}_low", "models/um982_carrier.glb", [f"plugs_{g}"],
+              when=cwhen(interface=HOLES_LOW, **{g: ["no", "standoff"]}), translation=LOW),
+        layer(f"plug_{g}_high", "models/um982_carrier.glb", [f"plugs_{g}"],
+              when=cwhen(interface=HOLES_HIGH, **{g: ["no", "standoff"]}), translation=HIGH),
         layer(f"standoff_{g}_low", "models/um982_carrier_hw.glb",
               [f"{prefix}25_{i}" for i in range(1, 5)],
-              when={"interface": HOLES_LOW, g: "standoff"}, translation=LOW),
+              when=cwhen(interface=HOLES_LOW, **{g: "standoff"}), translation=LOW),
         layer(f"standoff_{g}_high", "models/um982_carrier_hw.glb",
               [f"{prefix}76_{i}" for i in range(1, 5)],
-              when={"interface": HOLES_HIGH, g: "standoff"}, translation=HIGH),
+              when=cwhen(interface=HOLES_HIGH, **{g: "standoff"}), translation=HIGH),
     ]
 layers += [
     layer("eval_surfaces", "models/um982eb_surface.glb", when={"show_board": True}),
@@ -813,6 +870,8 @@ manifest = {
          "section": "UM982eb board", "wide": False, "true_code": "1", "false_code": "0"},
         {"id": "dbg_ports", "type": "checkbox", "label": "Debug headers (J3/J4/J8/J9)", "default": False,
          "section": "UM982eb board", "wide": True, "true_code": "4", "false_code": "0"},
+        {"id": "show_carrier", "type": "checkbox", "label": "Show carrier board", "default": True,
+         "section": "Carrier footprint", "wide": True},
         {"id": "outer", "type": "select", "label": "Outer X1-X4 (3.4 mm)", "default": "standoff",
          "section": "Carrier footprint",
          "options": [
@@ -877,8 +936,7 @@ manifest = {
         {"id": "visible_model", "kind": "visible_glb", "label": "Current view 3D model (.glb)",
          "filename": "{pcb_config}_{carrier_config}.glb"},
     ],
-    "camera": {"fov": 32, "default_view": "iso", "padding": 1.16, "zoom_min_m": 0.02, "zoom_max_m": 2.0,
-               "views": {"bottom": {"label": "Bottom", "theta": 0.0, "phi": -1.34, "zoom": 1.04}}},
+    "camera": {"fov": 32, "default_view": "iso", "padding": 1.16, "zoom_min_m": 0.02, "zoom_max_m": 2.0},
     "build": {"outputs": ["docs/index.html"]},
 }
 (ROOT / "viewer.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",

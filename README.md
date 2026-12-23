@@ -23,12 +23,15 @@ and silkscreen, LCSC SMT standoffs and cheap LCSC headers, and the UM982eb evalu
 The evaluation board itself is a reference reconstruction; its component notes are in
 `manufacturing/LCSC_SOURCING.md` and its BOM is not cost-reduced.
 The evaluation board's actual KiCad copper, solder-mask openings and silkscreen layers are
-rendered onto `models/um982eb_surface.glb`; the **Bottom** view shows the carrier underside and
-dragging can orbit under the board.
+rendered onto `models/um982eb_surface.glb` with alpha-tested real drill cutouts (no painted
+black spots). The **3/4 Top** and **3/4 Bottom** views are the standard camera angles used for
+the README snapshots; dragging orbits smoothly under the board.
 
 Options in the sidebar:
 
 - **Show UM982eb evaluation board** checkbox hides/shows the evaluation board itself.
+- **Show carrier board** checkbox hides/shows the carrier, so the evaluation board can be
+  inspected by itself from either **3/4 Top** or **3/4 Bottom**.
 - **J6 male pins** dropdown: full **2&times;14** male pins (cheap LCSC `C56596886` YXY-PZ2.0-2X14PIN-DIP,
   $0.098 @5, stock 465), reduced **2&times;10** centre pins (`C56596882` YXY-PZ2.0-2X10PIN-DIP, $0.070 @10),
   or no male pins. The 2&times;10 variant omits the four end pins and uses a matching 2&times;10
@@ -40,7 +43,8 @@ Options in the sidebar:
 - **Carrier mounting holes** dropdowns for outer X1&ndash;X4 (3.4 mm), inner X5&ndash;X8 (2.5 mm) and
   medium X9&ndash;X12 (2.0 mm): **No hole**, **Hole (NPTH)** or **Standoff**. Standoffs use cheap
   LCSC YIYUAN SMT parts: `C5221846` SMTSOM360BTR (7.53 mm) for female-header builds and
-  `C5301783` SMTSOM310BTR (2.53 mm) for direct-solder builds, on 6.0 mm SMD pads.
+  `C5301783` SMTSOM310BTR (2.53 mm) for direct-solder builds, on 6.0 mm SMD pads. Hole
+  positions are real cutouts in the carrier mesh; no-hole and standoff modes plug them flush.
 - **J6 carrier interface** dropdown: **2&times;14 female** (`C22436146` HC-PM200-4.3H-2x14PZ),
   **2&times;10 female** (`C22373861` HC-PM200-4.3H-2x10PZ), **2&times;14 direct-solder holes** or
   **2&times;10 direct-solder holes**. Female interfaces use the nominal 7.6 mm lift with the
@@ -50,10 +54,10 @@ Options in the sidebar:
 - **Debug port carrier option**: **No holes**, **Pass-through holes** (8 plated holes on the
   J3/J4/J8/J9 pin grid for populated debug headers) or **Female standoffs** (four 1&times;2 sockets
   on the carrier under the debug headers).
-- **Antenna clearance is automatic**: direct-solder (2.5 mm) interfaces add two 3.8 mm NPTH
-  pass-through holes at the J5/J7 antenna-connector positions, so the connectors clear the
-  carrier and can be accessed from the underside; female-header (7.6 mm) interfaces already have
-  vertical clearance and do not add those holes.
+- **Antenna clearance is automatic**: direct-solder (2.5 mm) interfaces show two real 3.8 mm
+  NPTH pass-through cutouts at the J5/J7 antenna-connector positions, so the connectors clear
+  the carrier and can be accessed from the underside; female-header (7.6 mm) interfaces already
+  have vertical clearance and plug those cutouts.
 
 ### Configuration identifiers
 
@@ -90,44 +94,57 @@ Downloads use the current selection:
 The UM982eb evaluation board's actual layer artwork is shown by `models/um982eb_surface.glb`
 (supporting textured glTF overlays in the shared viewer): `tools/export_um982eb_surfaces.py`
 plots the KiCad `F.Mask`/`B.Mask` exposed-copper openings, `F.SilkS`/`B.SilkS` silkscreen and
-drill files from `kicad/um982eb.kicad_pcb`, composites 3072 &times; 1965 top/bottom textures
-(green mask, ENIG gold, white silk, dark drill holes) and writes aligned top/bottom overlay
-meshes (top at y = 1.6 mm). The view exports these textures in the visible-scene GLB too.
-It needs `kicad-cli`, PyMuPDF, Pillow and NumPy. With KiCad 9's `kicad-cli` it plots the
-KiCad 9 board directly; only when a legacy KiCad 8 CLI is the installed version does it write
-a temporary KiCad-8-compatible copy for plotting. (This workstation currently has KiCad 8.0.4,
-which is why some local helper commands mention 8.0; KiCad 9 is the project target.)
+drill files from `kicad/um982eb.kicad_pcb`, composites 3072 &times; 1965 top/bottom RGBA
+textures (green mask, ENIG gold, white silk) and writes aligned top/bottom overlay meshes
+(top at y = 1.6 mm). Drill holes are alpha-tested out of the overlay so the real substrate
+cutouts and 3D hole walls show through; the view exports these textures in the visible-scene
+GLB too. It needs `kicad-cli` 9 (native plotting; KiCad 8 fallback still works), PyMuPDF,
+Pillow and NumPy. KiCad 9.0.9 is installed per-user at
+`%LOCALAPPDATA%\Programs\KiCad\9.0` on this workstation.
 
-The detailed carrier PCB in `models/um982_carrier_board.glb` includes rounded 1.6 mm substrate,
-front/back ground pours, perimeter guard tracks, internal buses, vias, exposed test pads,
-fiducials and two-sided KiCad stroke-font silkscreen. Real STEP-derived connector/hardware
-models live in `models/um982_carrier_hw.glb` (LCSC SMT standoffs and 2&times;14/2&times;10 J6 sockets),
-`models/um982eb_extras.glb` (J1/J2 MMCX and J3/J4/J8/J9 debug headers) and
-`models/um982_header_variants.glb` (2&times;10 J6 header). `tools/generate_um982_viewer_assets.py`
-builds the board/detail GLBs, all 324 configured footprints and `viewer.json`. Rebuild after
-updating CAD, labels or options:
+The detailed carrier PCB in `models/um982_carrier_board.glb` includes rounded 1.6 mm substrate
+with real cut-out holes and side walls, front/back ground pours, perimeter guard tracks,
+internal buses, vias, exposed test pads, fiducials and two-sided KiCad stroke-font silkscreen.
+Real STEP-derived connector/hardware models live in `models/um982_carrier_hw.glb` (LCSC SMT
+standoffs and 2&times;14/2&times;10 J6 sockets), `models/um982eb_extras.glb` (J1/J2 MMCX and
+J3/J4/J8/J9 debug headers) and `models/um982_header_variants.glb` (2&times;10 J6 header).
+`tools/generate_um982_viewer_assets.py` (needs Shapely for the cut-out triangulation) builds
+the board/detail GLBs, all 324 configured footprints and `viewer.json`.
+
+README snapshots in `images/` are rendered from the built viewer at the same **3/4 Top** and
+**3/4 Bottom** camera angles by `tools/capture_viewer_snapshots.py` (Playwright/Chromium),
+instead of ad-hoc KiCad camera angles. Rebuild locally after updating CAD, labels or options:
 
 ```powershell
-# optional: re-export the eval-board GLB from KiCad 9 after board changes
-kicad-cli pcb export glb --subst-models --force --no-dnp -o models/um982eb.glb kicad/um982eb.kicad_pcb
-# regenerate the real evaluation-board copper/silkscreen texture overlay (needs kicad-cli
-# 9 preferred, or 8 fallback; plus PyMuPDF, Pillow, NumPy)
+$k9 = "$env:LOCALAPPDATA\Programs\KiCad\9.0\bin"
+# re-export the eval-board GLB from KiCad 9 after board changes
+& "$k9\kicad-cli.exe" pcb export glb --subst-models --force --no-dnp -o models/um982eb.glb kicad/um982eb.kicad_pcb
+# regenerate the real evaluation-board copper/silkscreen alpha texture overlay
 python tools/export_um982eb_surfaces.py
 # regenerate STEP-backed standoff/header overlays (needs kicad-cli + standard KiCad 3D libraries)
 python tools/export_kicad_step_glbs.py
-# regenerate carrier silk strokes after editing labels (run with KiCad's Python, needs pcbnew)
-& 'C:\Program Files\KiCad\8.0\bin\python.exe' tools/export_carrier_silk_strokes.py
+# regenerate carrier silk strokes after editing labels (KiCad 9 Python, needs pcbnew)
+& "$k9\python.exe" tools/export_carrier_silk_strokes.py
 python tools/generate_um982_viewer_assets.py
 python ../hardware-viewer/tools/build_viewer.py viewer.json
+python tools/capture_viewer_snapshots.py --html docs/index.html --images-dir images
 ```
 
-All 324 generated footprint configurations were loaded with KiCad 8 `pcbnew.FootprintLoad`.
+### Automated cloud rebuilds
+
+`.github/workflows/render-images.yml` runs in GitHub Actions on every published release,
+manual workflow dispatch, and pushes touching CAD/tooling. It installs KiCad 9 and Python
+dependencies, re-exports the evaluation-board GLB, rebuilds the real copper/silkscreen
+textures, carrier hardware GLBs, all 324 footprints, `viewer.json`, the self-contained
+viewer HTML, and the README snapshots, then commits the updated generated artifacts and
+dispatches the Pages deployment. No local PC is needed for release updates.
+
+All 324 generated footprint configurations were loaded with KiCad `pcbnew.FootprintLoad`.
 Verify hole positions, mating heights, debug/antenna clearances and footprints against physical
-parts before fabrication. The committed `models/um982eb.glb` was exported from the KiCad board
-with the standard KiCad 3D models and the first-party `kicad/3d/UM982.step` module body. The
-local KiCad 8 export used the nearest 3 &times; 2 mm DFN-8 STEP body for U4 because its KiCad 9
-library name is newer than the local KiCad 8 3D library. GitHub Pages uses the reusable workflow
-in `.github/workflows/pages.yml`; viewer changes come from the central repository.
+parts before fabrication. The committed `models/um982eb.glb` is exported from the KiCad 9 board
+with the standard KiCad 3D models and the first-party `kicad/3d/UM982.step` module body.
+GitHub Pages uses the reusable workflow in `.github/workflows/pages.yml`; viewer changes come
+from the central repository.
 
 ## Board
 
@@ -157,6 +174,8 @@ models/carrier_outputs.json    prebuilt 324 configured carrier footprints (no UU
 viewer.json                    configurator manifest for the shared FortneyMFG hardware-viewer
 docs/index.html                self-contained built viewer/configurator
 .github/workflows/pages.yml    reusable Pages build/deploy caller
+.github/workflows/render-images.yml  cloud rebuild of viewer/assets/footprints/snapshots on release
+tools/capture_viewer_snapshots.py      Playwright README snapshots at 3/4 Top / 3/4 Bottom angles
 carrier-footprints/            carrier footprints, LCSC SMT standoff STEP models and README
 tools/generate_um982_viewer_assets.py  board GLB, footprints and viewer manifest generator
 tools/export_um982eb_surfaces.py       actual eval-board F/B mask/silk/drill -> textured overlay GLB

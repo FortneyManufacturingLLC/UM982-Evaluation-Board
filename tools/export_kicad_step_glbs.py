@@ -32,11 +32,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
+_LOCAL = os.environ.get("LOCALAPPDATA", "")
 _STD3D_CANDIDATES = [
     os.environ.get("KICAD9_3DMODEL_DIR"),
     os.environ.get("KICAD8_3DMODEL_DIR"),
+    os.path.join(_LOCAL, r"Programs\KiCad\10.0\share\kicad\3dmodels") if _LOCAL else None,
+    os.path.join(_LOCAL, r"Programs\KiCad\9.0\share\kicad\3dmodels") if _LOCAL else None,
     r"C:\Program Files\KiCad\9.0\share\kicad\3dmodels",
     r"C:\Program Files\KiCad\8.0\share\kicad\3dmodels",
+    "/usr/share/kicad/3dmodels",
 ]
 STD3D = next((Path(p) for p in _STD3D_CANDIDATES if p and Path(p).is_dir()),
              Path(r"C:\Program Files\KiCad\9.0\share\kicad\3dmodels"))
@@ -56,11 +60,15 @@ MEDIUM = [(10.06, 8.73), (56.00, 8.75), (10.17, 36.78), (56.06, 36.74)]
 
 
 def find_kicad_cli() -> str:
+    local = os.environ.get("LOCALAPPDATA", "")
     candidates = [
         os.environ.get("KICAD_CLI"),
         shutil.which("kicad-cli"),
+        os.path.join(local, r"Programs\KiCad\10.0\bin\kicad-cli.exe") if local else None,
+        os.path.join(local, r"Programs\KiCad\9.0\bin\kicad-cli.exe") if local else None,
         r"C:\Program Files\KiCad\9.0\bin\kicad-cli.exe",
         r"C:\Program Files\KiCad\8.0\bin\kicad-cli.exe",
+        "/usr/bin/kicad-cli",
     ]
     for c in candidates:
         if c and Path(c).is_file():

@@ -44,15 +44,18 @@ TEX_H = round(TEX_W * BOARD_H / BOARD_W)
 COL_BASE = (38, 104, 68)
 COL_GOLD = (212, 168, 82)
 COL_SILK = (242, 242, 232)
-COL_HOLE = (17, 23, 19)
 
 
 def find_kicad_cli() -> str:
+    local = os.environ.get("LOCALAPPDATA", "")
     candidates = [
         os.environ.get("KICAD_CLI"),
         shutil.which("kicad-cli"),
+        os.path.join(local, r"Programs\KiCad\10.0\bin\kicad-cli.exe") if local else None,
+        os.path.join(local, r"Programs\KiCad\9.0\bin\kicad-cli.exe") if local else None,
         r"C:\Program Files\KiCad\9.0\bin\kicad-cli.exe",
         r"C:\Program Files\KiCad\8.0\bin\kicad-cli.exe",
+        "/usr/bin/kicad-cli",
     ]
     for c in candidates:
         if c and Path(c).is_file():
@@ -164,6 +167,7 @@ def hole_alpha(holes, target_w: int, target_h: int, bounds):
 
 
 def composite(silk, mask, holes_mask, w, h):
+    """RGB layer art + alpha=0 at real board cutouts (holes are not painted dark)."""
     import numpy as np
     from PIL import Image
 
@@ -173,9 +177,9 @@ def composite(silk, mask, holes_mask, w, h):
     out = out * (1.0 - a) + np.array(COL_GOLD, dtype=np.float32) * a
     a = silk[..., None]
     out = out * (1.0 - a) + np.array(COL_SILK, dtype=np.float32) * a
-    a = holes_mask[..., None]
-    out = out * (1.0 - a) + np.array(COL_HOLE, dtype=np.float32) * a
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
+    alpha = np.clip((1.0 - holes_mask) * 255.0, 0.0, 255.0)
+    rgba = np.dstack([np.clip(out, 0, 255), alpha]).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
 
 
 def rounded_rect_pts(x0, x1, z0, z1, r, n=10):
@@ -223,8 +227,8 @@ def write_surface_glb(path: Path, top_png: bytes, bottom_png: bytes):
     outline = rounded_rect_pts(0.0, BOARD_W, 0.0, BOARD_H, BOARD_R, n=10)
     def uv_fn(x, z):
         return ((x - 0.0) / BOARD_W, (z - 0.0) / BOARD_H)
-    top_pos, top_norm, top_uv = face_mesh(outline, BOARD_THICKNESS + 0.003, 1.0, uv_fn)
-    bot_pos, bot_norm, bot_uv = face_mesh(outline, -0.003, -1.0, uv_fn)
+    top_pos, top_norm, top_uv = face_mesh(outline, BOARD_THICKNESS + 0.008, 1.0, uv_fn)
+    bot_pos, bot_norm, bot_uv = face_mesh(outline, -0.008, -1.0, uv_fn)
 
     binary = bytearray()
     buffer_views = []
@@ -283,10 +287,12 @@ def write_surface_glb(path: Path, top_png: bytes, bottom_png: bytes):
                 {"attributes": bot_attrs, "material": 1, "mode": 4}]},
         ],
         "materials": [
-            {"name": "eval_surface_top_mat", "pbrMetallicRoughness": {
+            {"name": "eval_surface_top_mat", "alphaMode": "MASK", "alphaCutoff": 0.5,
+             "pbrMetallicRoughness": {
                 "baseColorFactor": [1.0, 1.0, 1.0, 1.0], "baseColorTexture": {"index": 0},
                 "metallicFactor": 0.05, "roughnessFactor": 0.62}},
-            {"name": "eval_surface_bottom_mat", "pbrMetallicRoughness": {
+            {"name": "eval_surface_bottom_mat", "alphaMode": "MASK", "alphaCutoff": 0.5,
+             "pbrMetallicRoughness": {
                 "baseColorFactor": [1.0, 1.0, 1.0, 1.0], "baseColorTexture": {"index": 1},
                 "metallicFactor": 0.05, "roughnessFactor": 0.62}},
         ],
@@ -360,7 +366,11 @@ def main():
         m_fmask = render_alpha(svgs["fmask"], bounds, TEX_W, TEX_H)
         m_bsilk = render_alpha(svgs["bsilk"], bounds, TEX_W, TEX_H)
         m_bmask = render_alpha(svgs["bmask"], bounds, TEX_W, TEX_H)
-        m_holes = hole_alpha(holes, TEX_W, TEX_H, bounds)
+        # Only the 78 component/mounting drills are actually cut out of the board
+        # substrate GLB; vias (0.32 mm) stay untouched in the overlay instead of
+        # being painted as black dots.
+        cutout_holes = [h for h in holes if h[2] > 0.4]
+        m_holes = hole_alpha(cutout_holes, TEX_W, TEX_H, bounds)
 
         top = composite(m_fsilk, m_fmask, m_holes, TEX_W, TEX_H)
         bottom = composite(m_bsilk, m_bmask, m_holes, TEX_W, TEX_H)
