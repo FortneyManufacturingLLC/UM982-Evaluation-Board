@@ -6,7 +6,7 @@
   (descr "UM982eb carrier mounting-hole pattern: 4 medium alignment/tooling holes X9-X12, NPTH 2.0 mm drill. Origin = eval-board centre. Photo-measured positions - verify on real board.")
   (tags "UM982eb carrier mounting holes")
   (attr exclude_from_pos_files exclude_from_bom)
-  (property "Reference" "REF**" (at 0 -25.235 0) (unlocked yes) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (property "Reference" "REF**" (at 0 -25.235 0) (unlocked yes) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "UM982EB_Holes_Medium4" (at 0 25.235 0) (unlocked yes) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   (fp_line (start -33 -22.735) (end 33 -22.735) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "02152f79-c01c-4458-aa1b-c3be7d9647e9"))
   (fp_arc (start 33 -22.735) (mid 34.796 -21.991) (end 35.54 -20.195) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "d6fe91f0-ea2b-4cbc-a68b-9ba0bce363f9"))

@@ -6,7 +6,7 @@
   (descr "UM982eb carrier reference/keepout: eval-board outline 71.08x45.47 mm R2.54, all 12 NPTH holes, U1/J6/J5/J7 locations. Origin = eval-board centre. Use as mechanical stand-in on carrier PCB.")
   (tags "UM982eb carrier mounting holes")
   (attr exclude_from_pos_files exclude_from_bom)
-  (property "Reference" "REF**" (at 0 -25.235 0) (unlocked yes) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (property "Reference" "REF**" (at 0 -25.235 0) (unlocked yes) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "UM982EB_Carrier_StandIn" (at 0 25.235 0) (unlocked yes) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   (fp_line (start -33 -22.735) (end 33 -22.735) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "9da2eaf2-0dd4-4a99-9072-d7f89440ed2f"))
   (fp_arc (start 33 -22.735) (mid 34.796 -21.991) (end 35.54 -20.195) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "2d857447-22e5-4fdd-ac1d-a3030aa26e8b"))

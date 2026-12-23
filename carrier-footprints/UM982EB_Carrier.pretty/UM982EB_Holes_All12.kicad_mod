@@ -6,7 +6,7 @@
   (descr "UM982eb carrier mounting-hole pattern: all 12 holes (outer X1-X4 3.4 mm, inner X5-X8 2.5 mm, medium X9-X12 2.0 mm), NPTH. Origin = eval-board centre.")
   (tags "UM982eb carrier mounting holes")
   (attr exclude_from_pos_files exclude_from_bom)
-  (property "Reference" "REF**" (at 0 -25.235 0) (unlocked yes) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (property "Reference" "REF**" (at 0 -25.235 0) (unlocked yes) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "UM982EB_Holes_All12" (at 0 25.235 0) (unlocked yes) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   (fp_line (start -33 -22.735) (end 33 -22.735) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "c3a05583-40df-4edf-895f-f5f97e087056"))
   (fp_arc (start 33 -22.735) (mid 34.796 -21.991) (end 35.54 -20.195) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "c96bde50-07a8-4520-94b0-137b5c4d2a58"))

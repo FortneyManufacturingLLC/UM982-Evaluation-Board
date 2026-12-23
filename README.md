@@ -15,7 +15,7 @@ Rebuilt from the vector schematics, assembly drawings and board photos in the UM
 - UM982 module, 3.3 V LDO, 5 V boost for antenna bias, dual antenna bias/feed with FPF2004 short protection, MS621T backup cell, 2×14 2 mm host header, 14 indicator LEDs, test points and debug headers
 - Placement, outline, silkscreen graphics and net assignments are done; copper routing is not. Treat this as a mechanical/assembly and schematic reference, not a fab-ready routed board.
 
-Other views are in `images/`: 2D top/bottom renders, schematic preview and the carrier reference drawing. `reports/schematic.pdf`, `reports/um982eb.net` and `reports/um982eb_3d.step` are also included.
+Other views are in `images/`: 2D top/bottom renders, schematic preview, the carrier reference drawing and carrier board examples. `reports/schematic.pdf`, `reports/um982eb.net` and `reports/um982eb_3d.step` are also included.
 
 ## Repository layout
 
@@ -46,13 +46,20 @@ docs/REFERENCES.md             source documents and links
 
 Coordinates and notes are in `carrier-footprints/README.md`; `images/carrier_reference.png` shows the hole layout. Outer hole centres and the board outline come from the official vector drawing. Inner and medium hole sizes/positions are photo-measured — check them against the physical board before cutting a carrier. The eval board also has three small bare-copper fiducial dots at the corners; they are in the KiCad board as bare pads, not carrier holes.
 
+### Carrier board example
+
+`UM982EB_Carrier_StandIn` placed on a simple 96 × 66 mm demo carrier, bare and with the eval board mounted:
+
+![Carrier footprint](images/carrier_footprint_3d.png)
+![Eval board mounted on carrier](images/carrier_mounted_3d.png)
+
 ## KiCad notes
 
 - Open with KiCad 9 (`kicad/um982eb.kicad_pro`). The schematic is a clean redraw using global labels; the exported netlist matches the design data.
 - Standard package footprints come from the KiCad library. The UM982 footprint (`UM982_LGA48`) is reconstructed from the module datasheet: 48 perimeter pads at 1.27 mm pitch plus 35 thermal pads. Check it against Unicore's recommended land pattern before fabricating.
 - Bottom-side placement was extracted from the manual's bottom assembly drawing; most parts are within a few tenths of a millimetre, some ICs/test points closer to ±1 mm.
 - The bottom exposed-copper pad, via grid, three fiducials, bare-copper pads and medium holes are in `UM982EB_BoardFeatures`.
-- Known DRC notes: no shorts or clearance errors; remaining courtyard overlaps are from tight official spacing, and unrouted nets show as unconnected. Silkscreen labels are matched to the photos where practical, but bottom-side passive value labels are not reproduced.
+- Known DRC notes: no shorts or clearance errors; remaining courtyard overlaps are from tight official spacing, and unrouted nets show as unconnected. Silkscreen labels and bottom-side passive value codes are matched to the official photos.
 - R45 and the other `NC`/DNP parts are deliberately unpopulated per the schematic; their footprints/pads are on the board.
 
 ## References
