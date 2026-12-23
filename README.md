@@ -137,7 +137,7 @@ carrier-footprints/            carrier footprints, standoff STEP models and READ
 tools/generate_um982_viewer_assets.py  board GLB, footprints and viewer manifest generator
 tools/export_carrier_silk_strokes.py   KiCad Python helper for carrier vector silkscreen
 tools/export_kicad_step_glbs.py        kicad-cli helper for STEP-backed connector GLBs
-manufacturing/                 BOM, placement, pin/net map, J6 pinout
+manufacturing/                 BOM, placement, pin/net map, J6 pinout, LCSC sourcing
 images/                        renders and reference drawing
 reports/                       schematic PDF, netlist export, STEP export
 docs/REFERENCES.md             source documents and links
