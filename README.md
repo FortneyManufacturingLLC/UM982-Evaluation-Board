@@ -18,50 +18,93 @@ Rebuilt from the vector schematics, assembly drawings and board photos in the UM
 
 `docs/index.html` is a self-contained WebGL configurator built by the shared
 [`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer)
-engine from `viewer.json`. It shows the 96 &times; 66 mm demo carrier PCB with its silkscreen,
-mounting holes/standoffs, electrical interface and the UM982eb evaluation board seated on top.
+engine from `viewer.json`. It shows the 96 &times; 66 mm demo carrier PCB with detailed copper
+and silkscreen, real STEP standoffs/headers, and the UM982eb evaluation board seated on top.
 
 Options in the sidebar:
 
-- **Show UM982eb board** checkbox hides/shows the evaluation board itself.
+- **Show UM982eb evaluation board** checkbox hides/shows the evaluation board itself.
 - **J6 male pins** dropdown: full **2&times;14** male pins, reduced **2&times;10** centre pins, or no
-  male pins. The 2&times;10 variant omits the two end positions of each row (the four end pins
-  at each end) and uses a matching 2&times;10 geometry overlay.
-- **U.FL ANT1 (J5)** and **U.FL ANT2 (J7)** checkboxes toggle each top-side antenna connector.
+  male pins. The 2&times;10 variant omits the four end pins and uses a matching KiCad-exported
+  2&times;10 header model (`models/um982_header_variants.glb`).
+- **PPS2 coaxial (J1)** and **PPS1 coaxial (J2)** checkboxes optionally populate the two
+  top-side MMCX PPS/coaxial footprints (unpopulated on the reference board). The bottom-side
+  antenna connectors J5/J7 stay populated.
+- **Debug headers (J3/J4/J8/J9)** optionally populates the four bottom-side 1&times;2 debug headers.
 - **Carrier mounting holes** dropdowns for outer X1&ndash;X4 (3.4 mm), inner X5&ndash;X8 (2.5 mm) and
-  medium X9&ndash;X12 (2.0 mm): **No hole**, **Hole (NPTH)** or **Standoff**.
+  medium X9&ndash;X12 (2.0 mm): **No hole**, **Hole (NPTH)** or **Standoff**. Standoffs use the real
+  STEP models from `carrier-footprints/3d/`.
 - **J6 carrier interface** dropdown: **2&times;14 female standoff** (7.6 mm), **2&times;10 female
   standoff** (7.6 mm), **2&times;14 direct-solder holes** (2.5 mm) or **2&times;10 direct-solder
-  holes** (2.5 mm). Carrier lift and standoff height follow the selected interface.
+  holes** (2.5 mm). Female interfaces lift the evaluation board 7.6 mm and use the standard
+  `PinSocket_2x14/2x10_P2.00mm_Vertical.step` models; direct-solder interfaces lift it 2.5 mm.
+- **Debug port carrier option**: **No holes**, **Pass-through holes** (8 plated holes on the
+  J3/J4/J8/J9 pin grid for populated debug headers) or **Female standoffs** (four 1&times;2 sockets
+  on the carrier under the debug headers).
+- **Antenna clearance is automatic**: direct-solder (2.5 mm) interfaces add two 3.8 mm NPTH
+  pass-through holes at the J5/J7 antenna-connector positions, so the connectors clear the
+  carrier and can be accessed from the underside; female-header (7.6 mm) interfaces already have
+  vertical clearance and do not add those holes.
+
+### Configuration identifiers
+
+Two read-only identifiers are shown above the download buttons, each with a **Copy** button,
+and update live with the controls. They are also embedded in download filenames and the ZIP
+README.
+
+- **PCB configuration** &mdash; `UM982EB-{j6_pins}-PPS{pps_j2}{pps_j1}-DBG{dbg_ports}`
+  - `j6_pins`: `2x14`, `2x10CP` (2&times;10 centre pins) or `0PINS`
+  - `PPS`: first digit is PPS1 (J2), second is PPS2 (J1), e.g. `PPS00`, `PPS10`, `PPS01`, `PPS11`
+  - `dbg_ports`: `DBG0` or `DBG4` (all four debug headers)
+  - example: `UM982EB-2x10CP-PPS11-DBG4`
+- **Carrier footprint** &mdash; `UM982EB-CAR-{interface}-{outer}-{inner}-{medium}-DBG{debug_iface}`
+  - `interface`: `F2x14`, `F2x10` (female standoff, 7.6 mm) or `H2x14`, `H2x10` (direct-solder holes, 2.5 mm)
+  - hole codes for outer/inner/medium: `S` standoff, `H` hole (NPTH), `N` no hole
+  - `debug_iface`: `DBGN` no holes, `DBGH` pass-through holes, `DBGF` female standoffs
+  - example: `UM982EB-CAR-F2x14-S-H-H-DBGN`
 
 Downloads use the current selection:
 
-- **Carrier footprint (.kicad_mod)** &mdash; configured carrier footprint with the selected hole
-  treatment, interface pads/header and 3D model references.
-- **Carrier footprint + 3D models (.zip)** &mdash; configured footprint, `3d/` solder-in standoff
-  STEP model(s) and a README. Female-header footprints reference the standard KiCad
-  `PinSocket_2x14/2x10_P2.00mm_Vertical.step` model through `KICAD9_3DMODEL_DIR`.
-- **Current view 3D model (.glb)** &mdash; a merged GLB of everything currently visible in the
-  viewer. The repository also carries the full evaluation-board STEP export in
-  `reports/um982eb_3d.step`.
+- **Carrier footprint (.kicad_mod)** &mdash; `<carrier_config>.kicad_mod`, configured with the
+  selected hole treatment, interface pads/header, debug-port option and automatic J5/J7
+  clearance holes on direct-solder interfaces.
+- **Carrier footprint + 3D models (.zip)** &mdash; `<carrier_config>.zip` containing the configured
+  footprint, `3d/` solder-in standoff STEP model(s) and a README with both configuration IDs.
+  Female-header/debug-socket footprints reference standard KiCad
+  `PinSocket_*.step` models through `KICAD9_3DMODEL_DIR`.
+- **Current view 3D model (.glb)** &mdash; `<pcb_config>_<carrier_config>.glb`, a merged GLB of
+  everything currently visible (including the detailed carrier copper/silkscreen and the STEP
+  connector/standoff geometry). Export is a dynamically baked GLB; a full configured assembly
+  STEP is not generated by the browser. The repository also carries the full evaluation-board
+  STEP export in `reports/um982eb_3d.step`.
 
-The carrier visual layers are generated by `tools/generate_um982_viewer_assets.py` into
-`models/um982_carrier.glb` and `models/um982_header_variants.glb`; the same script emits
-`models/carrier_outputs.json` (all footprint configurations) and `viewer.json`. Rebuild after
-updating CAD or options:
+The detailed carrier PCB in `models/um982_carrier_board.glb` includes rounded 1.6 mm substrate,
+front/back ground pours, perimeter guard tracks, internal buses, vias, exposed test pads,
+fiducials and two-sided KiCad stroke-font silkscreen. Real STEP-derived connector/hardware
+models live in `models/um982_carrier_hw.glb` (standoffs and 2&times;14/2&times;10 J6 sockets),
+`models/um982eb_extras.glb` (J1/J2 MMCX and J3/J4/J8/J9 debug headers) and
+`models/um982_header_variants.glb` (2&times;10 J6 header). `tools/generate_um982_viewer_assets.py`
+builds the board/detail GLBs, all 324 configured footprints and `viewer.json`. Rebuild after
+updating CAD, labels or options:
 
 ```powershell
 # optional: re-export the eval-board GLB from KiCad 9 after board changes
 kicad-cli pcb export glb --subst-models --force --no-dnp -o models/um982eb.glb kicad/um982eb.kicad_pcb
+# regenerate STEP-backed standoff/header overlays (needs kicad-cli + standard KiCad 3D libraries)
+python tools/export_kicad_step_glbs.py
+# regenerate carrier silk strokes after editing labels (run with KiCad's Python, needs pcbnew)
+& 'C:\Program Files\KiCad\8.0\bin\python.exe' tools/export_carrier_silk_strokes.py
 python tools/generate_um982_viewer_assets.py
 python ../hardware-viewer/tools/build_viewer.py viewer.json
 ```
 
-The committed `models/um982eb.glb` was exported from the KiCad board with the standard KiCad
-3D models and the first-party `kicad/3d/UM982.step` module body. The local KiCad 8 export used
-the nearest 3 &times; 2 mm DFN-8 STEP body for U4 because its KiCad 9 library name is newer than the
-local KiCad 8 3D library. GitHub Pages uses the reusable workflow in
-`.github/workflows/pages.yml`; viewer changes come from the central repository.
+All 324 generated footprint configurations were loaded with KiCad 8 `pcbnew.FootprintLoad`.
+Verify hole positions, mating heights, debug/antenna clearances and footprints against physical
+parts before fabrication. The committed `models/um982eb.glb` was exported from the KiCad board
+with the standard KiCad 3D models and the first-party `kicad/3d/UM982.step` module body. The
+local KiCad 8 export used the nearest 3 &times; 2 mm DFN-8 STEP body for U4 because its KiCad 9
+library name is newer than the local KiCad 8 3D library. GitHub Pages uses the reusable workflow
+in `.github/workflows/pages.yml`; viewer changes come from the central repository.
 
 ## Board
 
@@ -80,14 +123,20 @@ kicad/                         KiCad 9 project (open kicad/um982eb.kicad_pro)
   um982eb.pretty/              footprints
   3d/                          STEP bodies for U1 (UM982) and FC1
 models/um982eb.glb             evaluation-board GLB used by the interactive viewer
-models/um982_carrier.glb       carrier PCB, silk, holes/standoffs and interfaces
+models/um982_carrier_board.glb detailed 96x66 carrier PCB copper/via/fiducial/silkscreen GLB
+models/um982_carrier.glb       configurable hole/pad/debug-socket overlay GLB
+models/um982_carrier_hw.glb    real STEP standoffs + 2x14/2x10 J6 female sockets
+models/um982eb_extras.glb      optional J1/J2 MMCX PPS jacks + J3/J4/J8/J9 debug headers
 models/um982_header_variants.glb  2x10 J6 male-header overlay
-models/carrier_outputs.json    prebuilt configured carrier footprints
+models/carrier_silk_strokes.json  KiCad stroke-font silk segments for carrier_board.glb
+models/carrier_outputs.json    prebuilt 324 configured carrier footprints (no UUID bloat)
 viewer.json                    configurator manifest for the shared FortneyMFG hardware-viewer
 docs/index.html                self-contained built viewer/configurator
 .github/workflows/pages.yml    reusable Pages build/deploy caller
 carrier-footprints/            carrier footprints, standoff STEP models and README
-tools/generate_um982_viewer_assets.py  carrier GLBs, footprints and viewer manifest generator
+tools/generate_um982_viewer_assets.py  board GLB, footprints and viewer manifest generator
+tools/export_carrier_silk_strokes.py   KiCad Python helper for carrier vector silkscreen
+tools/export_kicad_step_glbs.py        kicad-cli helper for STEP-backed connector GLBs
 manufacturing/                 BOM, placement, pin/net map, J6 pinout
 images/                        renders and reference drawing
 reports/                       schematic PDF, netlist export, STEP export

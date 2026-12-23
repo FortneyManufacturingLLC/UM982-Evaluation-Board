@@ -55,3 +55,16 @@ Millimetres from the eval board's top-left corner.
 - Eval board outline: 71.08 × 45.47 mm, R2.54 corners. U1 centre (33.12, 22.73). J6 pads at X ≈ 67.0 / 69.0, Y ≈ 9.7…35.7. J5/J7 at (4.33, 13.48) and (4.33, 30.48).
 - Verify hole sizes, inner/medium positions, J6 body overhang and pin-1 side, connector heights and standoff height against the physical board before fabrication.
 - The eval board also has three small bare-copper fiducial dots near corners: (6.14, 1.22), (65.98, 1.30), (6.32, 43.57). They are represented in the KiCad board as bare pads, not in these carrier hole footprints.
+
+## Generated configurator footprints (new)
+
+The live configurator generates a configured footprint from the selected options (324 combinations):
+
+- Mounting-hole groups X1-X4 / X5-X8 / X9-X12 each chosen as no hole, NPTH hole, or plated standoff pad with the real `solder_in_standoff_2p5mm.step` / `solder_in_standoff_7p6mm.step` model.
+- J6 interface: 2x14 or 2x10 female-header lift (7.6 mm, standard KiCad `PinSocket` STEP model) or direct-solder holes (2.5 mm).
+- Direct-solder interfaces automatically add 3.8 mm NPTH through-holes at the J5/J7 antenna-connector positions (world/eval-board coordinates 4.33,13.48 and 4.33,30.48) so populated underside MMCX connectors clear the carrier.
+- Debug-port carrier option (J3/J4/J8/J9): no feature, eight plated pass-through holes (1.0 mm drill / 1.7 mm pad), or four 1x02 2.54 mm female standoffs mounted on the carrier (referencing the standard KiCad `PinSocket_1x02_P2.54mm_Vertical.step` model).
+- Generated footprint coordinates are relative to the eval-board centre; standoff models use `${KIPRJMOD}/3d/...` and chassis sockets use `${KICAD9_3DMODEL_DIR}`.
+
+The static example footprints in `UM982EB_Carrier.pretty/` are KiCad 9 reference footprints from the earlier carrier-board render; the configurator downloads are the richer generated variants. Regenerate the configurator library, detailed board GLB and viewer manifest with `python tools/generate_um982_viewer_assets.py` (see the top-level README).
+
