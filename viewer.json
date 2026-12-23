@@ -1,62 +1,611 @@
 {
   "schema": "fortney.hardware-viewer/v1",
   "page": {
-    "title": "UM982 Evaluation Board | FortneyMFG",
+    "title": "UM982EB Carrier Configurator | FortneyMFG",
     "eyebrow": [
       "Open hardware",
       "KiCad 9",
       "CERN-OHL-S-2.0"
     ],
-    "kicker": "UM982EB",
-    "heading_html": "Evaluation <span>board</span>",
-    "lead_html": "Unofficial KiCad reconstruction of the Unicore UM982eb dual-antenna RTK GNSS evaluation board. 71.08 &times; 45.47 mm, 4-layer, placement/silkscreen complete, copper routing not yet finished. Drag to orbit the board and scroll to zoom.",
+    "kicker": "UM982EB / CARRIER",
+    "heading_html": "Carrier <span>configurator</span>",
+    "lead_html": "Configure the UM982eb evaluation board, its J6 header, U.FL connectors, carrier mounting holes and carrier interface. The demo carrier, standoffs, headers and downloads follow the current selection.",
     "specs": [
       {
-        "label": "Board",
+        "label": "Eval board",
         "value": "71.08 &times; 45.47 mm"
       },
       {
-        "label": "Layers",
-        "value": "4"
+        "label": "Carrier",
+        "value": "96 &times; 66 mm"
       },
       {
-        "label": "Parts",
-        "value": "223 components"
+        "label": "Status",
+        "value": "reconstruction"
       }
     ],
     "hints": [
       "Drag to orbit",
       "Scroll to zoom"
     ],
-    "note_html": "GLB exported from the KiCad board with standard KiCad 3D models and the first-party UM982 STEP model. This is a mechanical/assembly reference, not a routed production board; see README for the reconstruction status.",
-    "count_noun": "layers visible"
+    "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
+    "note_html": "Carrier standoff height follows the electrical interface: female-header interfaces lift the eval board 7.6 mm, direct-solder interfaces lift it 2.5 mm. Download the configured .kicad_mod (and standoff models), or export the currently visible scene as a GLB. Hole positions and 3D models are reconstruction references; verify against physical parts before fabrication.",
+    "count_noun": "layers visible",
+    "stage_badge": "UM982EB carrier configurator"
   },
-  "groups": [
+  "groups": [],
+  "controls": [
     {
-      "id": "board",
-      "title": "Board assembly",
-      "items": [
+      "id": "show_board",
+      "type": "checkbox",
+      "label": "Show UM982eb evaluation board",
+      "default": true,
+      "section": "UM982eb board",
+      "wide": true
+    },
+    {
+      "id": "j6_pins",
+      "type": "select",
+      "label": "J6 male pins",
+      "default": "2x14",
+      "section": "UM982eb board",
+      "options": [
         {
-          "id": "um982eb",
-          "label": "UM982eb evaluation board",
-          "tag": "KiCad GLB",
-          "tag_style": "navy",
-          "meta": [
-            "U1 UM982 dual-antenna RTK GNSS module &middot; 14 indicator LEDs &middot; dual U.FL &middot; 2&times;14 2.0 mm host header",
-            "Board outline from the official drawing; bottom-side placement reconstructed from manual views."
-          ],
-          "glb": "models/um982eb.glb",
-          "default": true,
-          "solo": false,
-          "show_id": false
+          "value": "2x14",
+          "label": "Full 2x14 male pins"
+        },
+        {
+          "value": "2x10",
+          "label": "2x10 centre pins (20)"
+        },
+        {
+          "value": "none",
+          "label": "No male pins"
         }
       ]
+    },
+    {
+      "id": "ufl_j5",
+      "type": "checkbox",
+      "label": "U.FL ANT1 (J5)",
+      "default": true,
+      "section": "UM982eb board",
+      "wide": false
+    },
+    {
+      "id": "ufl_j7",
+      "type": "checkbox",
+      "label": "U.FL ANT2 (J7)",
+      "default": true,
+      "section": "UM982eb board",
+      "wide": false
+    },
+    {
+      "id": "outer",
+      "type": "select",
+      "label": "Outer X1-X4 (3.4 mm)",
+      "default": "standoff",
+      "section": "Carrier footprint",
+      "options": [
+        {
+          "value": "no",
+          "label": "No hole"
+        },
+        {
+          "value": "hole",
+          "label": "Hole (NPTH)"
+        },
+        {
+          "value": "standoff",
+          "label": "Standoff"
+        }
+      ]
+    },
+    {
+      "id": "inner",
+      "type": "select",
+      "label": "Inner X5-X8 (2.5 mm)",
+      "default": "hole",
+      "section": "Carrier footprint",
+      "options": [
+        {
+          "value": "no",
+          "label": "No hole"
+        },
+        {
+          "value": "hole",
+          "label": "Hole (NPTH)"
+        },
+        {
+          "value": "standoff",
+          "label": "Standoff"
+        }
+      ]
+    },
+    {
+      "id": "medium",
+      "type": "select",
+      "label": "Medium X9-X12 (2.0 mm)",
+      "default": "hole",
+      "section": "Carrier footprint",
+      "options": [
+        {
+          "value": "no",
+          "label": "No hole"
+        },
+        {
+          "value": "hole",
+          "label": "Hole (NPTH)"
+        },
+        {
+          "value": "standoff",
+          "label": "Standoff"
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "type": "select",
+      "label": "J6 carrier interface",
+      "default": "female_2x14",
+      "section": "Carrier footprint",
+      "wide": true,
+      "options": [
+        {
+          "value": "female_2x14",
+          "label": "2x14 female standoff (7.6 mm)"
+        },
+        {
+          "value": "female_2x10",
+          "label": "2x10 female standoff (7.6 mm)"
+        },
+        {
+          "value": "holes_2x14",
+          "label": "2x14 direct-solder holes (2.5 mm)"
+        },
+        {
+          "value": "holes_2x10",
+          "label": "2x10 direct-solder holes (2.5 mm)"
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "carrier_pcb_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "carrier_pcb"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ]
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "carrier_pcb_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "carrier_pcb"
+      ],
+      "when": {
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ]
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "iface_holes_2x14",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "iface_holes_2x14"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x14"
+        ]
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "iface_holes_2x10",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "iface_holes_2x10"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x10"
+        ]
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "iface_female_2x14",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "iface_female_2x14"
+      ],
+      "when": {
+        "interface": [
+          "female_2x14"
+        ]
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "iface_female_2x10",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "iface_female_2x10"
+      ],
+      "when": {
+        "interface": [
+          "female_2x10"
+        ]
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "hole_outer_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "holes_outer"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "outer": "hole"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "hole_outer_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "holes_outer"
+      ],
+      "when": {
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "outer": "hole"
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "standoff_outer_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "standoff_outer_2p5"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "outer": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "standoff_outer_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "standoff_outer_7p6"
+      ],
+      "when": {
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "outer": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "hole_inner_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "holes_inner"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "inner": "hole"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "hole_inner_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "holes_inner"
+      ],
+      "when": {
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "inner": "hole"
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "standoff_inner_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "standoff_inner_2p5"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "inner": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "standoff_inner_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "standoff_inner_7p6"
+      ],
+      "when": {
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "inner": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "hole_medium_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "holes_medium"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "medium": "hole"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "hole_medium_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "holes_medium"
+      ],
+      "when": {
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "medium": "hole"
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "standoff_medium_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "standoff_medium_2p5"
+      ],
+      "when": {
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "medium": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ]
+    },
+    {
+      "id": "standoff_medium_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "standoff_medium_7p6"
+      ],
+      "when": {
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "medium": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0076,
+        0
+      ]
+    },
+    {
+      "id": "eval_main",
+      "glb": "models/um982eb.glb",
+      "exclude_nodes": [
+        "J5",
+        "J7",
+        "J6"
+      ],
+      "when": {
+        "show_board": true
+      }
+    },
+    {
+      "id": "eval_j5",
+      "glb": "models/um982eb.glb",
+      "nodes": [
+        "J5"
+      ],
+      "when": {
+        "show_board": true,
+        "ufl_j5": true
+      }
+    },
+    {
+      "id": "eval_j7",
+      "glb": "models/um982eb.glb",
+      "nodes": [
+        "J7"
+      ],
+      "when": {
+        "show_board": true,
+        "ufl_j7": true
+      }
+    },
+    {
+      "id": "eval_j6_2x14",
+      "glb": "models/um982eb.glb",
+      "nodes": [
+        "J6"
+      ],
+      "when": {
+        "show_board": true,
+        "j6_pins": "2x14"
+      }
+    },
+    {
+      "id": "eval_j6_2x10",
+      "glb": "models/um982_header_variants.glb",
+      "nodes": [
+        "J6_2x10"
+      ],
+      "when": {
+        "show_board": true,
+        "j6_pins": "2x10"
+      }
+    }
+  ],
+  "attachments": [
+    {
+      "id": "solder_in_standoff_2p5mm.step",
+      "path": "carrier-footprints/3d/solder_in_standoff_2p5mm.step"
+    },
+    {
+      "id": "solder_in_standoff_7p6mm.step",
+      "path": "carrier-footprints/3d/solder_in_standoff_7p6mm.step"
+    }
+  ],
+  "downloads": [
+    {
+      "id": "carrier_footprint",
+      "kind": "text",
+      "label": "Carrier footprint (.kicad_mod)",
+      "filename": "UM982EB_Carrier_{interface}_{outer}-{inner}-{medium}.kicad_mod",
+      "source": "models/carrier_outputs.json",
+      "key": "{interface}/{outer}/{inner}/{medium}",
+      "field": "footprint"
+    },
+    {
+      "id": "carrier_bundle",
+      "kind": "zip",
+      "label": "Carrier footprint + 3D models (.zip)",
+      "filename": "UM982EB_Carrier_{interface}_{outer}-{inner}-{medium}.zip",
+      "source": "models/carrier_outputs.json",
+      "key": "{interface}/{outer}/{inner}/{medium}",
+      "field": "footprint",
+      "zip_filename": "UM982EB_Carrier.kicad_mod",
+      "assets_field": "assets",
+      "asset_prefix": "3d/",
+      "readme": "UM982EB carrier footprint - Fortney Manufacturing LLC\nLicense: CERN-OHL-S-2.0 (hardware/CAD)\n\nConfiguration: interface={interface}; outer={outer}; inner={inner}; medium={medium}\n\nFiles:\n  UM982EB_Carrier.kicad_mod  - configured footprint, origin at eval-board centre\n  3d/*.step                  - solder-in standoff model(s) referenced by the footprint\n\nThe footprint references solder-in standoffs as ${KIPRJMOD}/3d/solder_in_standoff_*.step.\nCopy the 3d folder next to your KiCad project as 3d/. Interface models use the standard\nKiCad 3D library model via ${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.00mm.3dshapes/.\nVerify hole positions, mating heights and footprints against physical parts before fab.\n"
+    },
+    {
+      "id": "visible_model",
+      "kind": "visible_glb",
+      "label": "Current view 3D model (.glb)",
+      "filename": "UM982EB_{interface}_{outer}-{inner}-{medium}_{j6_pins}.glb"
     }
   ],
   "camera": {
     "fov": 32,
     "default_view": "iso",
-    "padding": 1.18
+    "padding": 1.16,
+    "zoom_min_m": 0.02,
+    "zoom_max_m": 2.0
   },
   "build": {
     "outputs": [
