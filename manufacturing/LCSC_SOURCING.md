@@ -72,19 +72,19 @@ The carrier footprints/configurator now use these cheap LCSC parts:
 |---|---|---:|---|
 | J6 2x14 male header | C56596886 `YXY-PZ2.0-2X14PIN-DIP` | $0.0982 @5 | Stock 465; plenty for prototyping |
 | J6 2x10 male header | C56596882 `YXY-PZ2.0-2X10PIN-DIP` | $0.0701 @10 | Stock 4980 |
-| 2x14 female socket, 4.3 mm high | C22436146 `HC-PM200-4.3H-2x14PZ` | $0.2925 @7 | Stock 1862; verify 4.3 mm body engagement at 7.6 mm lift |
-| 2x10 female socket, 4.3 mm high | C22373861 `HC-PM200-4.3H-2x10PZ` | $0.2082 @29 | Stock 4002; verify 4.3 mm body engagement at 7.6 mm lift |
-| SMT standoff, female-header option | C5221846 `SMTSOM360BTR` | $0.0915 @5 | YIYUAN M3x5.56xL6+1.53 mm = 7.53 mm total; mounts on 6.0 mm SMD pad |
+| 2x14 female socket, 4.3 mm high | C22436146 `HC-PM200-4.3H-2x14PZ` | $0.2925 @7 | Stock 1862; 4.3 mm insulation height; stack with 2.0 mm male header insulation = 6.3 mm |
+| 2x10 female socket, 4.3 mm high | C22373861 `HC-PM200-4.3H-2x10PZ` | $0.2082 @29 | Stock 4002; 4.3 mm insulation height; stack with 2.0 mm male header insulation = 6.3 mm |
+| SMT standoff, female-header option | C5221845 `SMTSOM350BTR` | $0.0868 @5 | YIYUAN M3x5.56xL5+1.53 mm = 6.53 mm total; closest to 6.3 mm stack (0.23 mm clearance); mounts on 6.0 mm SMD pad |
 | SMT standoff, direct-solder option | C5301783 `SMTSOM310BTR` | $0.0628 @5 | YIYUAN M3x5.56xL1+1.53 mm = 2.53 mm total; mounts on 6.0 mm SMD pad |
 | Optional hex M3 male-female standoff | C551319 `M3X5+4` | $0.0373 @10 | Cheap, but needs screws/nuts and a different carrier land |
 
-Four SMT standoffs cost **~$0.25–0.37 per carrier** (`C5221846` female-header option or `C5301783` direct-solder option). They are YIYUAN `SMTSOM` surface-mount threaded standoffs with a 5.56 mm body and a 1.53 mm threaded top/boss; total heights (7.53 mm / 2.53 mm) match the existing nominal 7.6 mm and 2.5 mm lifts almost exactly.
+Four SMT standoffs cost **~$0.25–0.37 per carrier** (`C5221845` female-header option or `C5301783` direct-solder option). They are YIYUAN `SMTSOM` surface-mount threaded standoffs with a 5.56 mm body and a 1.53 mm threaded top/boss; total heights are 6.53 mm (closest to the 6.3 mm LCSC female-socket + male-header stack) and 2.53 mm (matches the 2.5 mm direct-solder lift).
 
-The carrier footprints now use **6.0 mm SMD pads** (F.Cu/F.Mask/F.Paste) for standoffs instead of plated Ø3.4 mm through-holes, and the 3D models are `carrier-footprints/3d/smt_standoff_smtsom360btr.step` and `smt_standoff_smtsom310btr.step`. The earlier custom solder-in standoff models were removed.
+The carrier footprints now use **6.0 mm SMD pads** (F.Cu/F.Mask/F.Paste) for standoffs instead of plated Ø3.4 mm through-holes, and the 3D models are `carrier-footprints/3d/smt_standoff_smtsom350btr.step` and `smt_standoff_smtsom310btr.step`. The earlier custom solder-in standoff models were removed.
 
 ## Source gaps / warnings
 
 - **UM982** and **MS621T-FL11E** are not listed on LCSC in this check. The UM982 module dominates total board cost; LCSC sourcing cannot reduce that. Keep it with a Unicore distributor and confirm whether a cheaper carrier/module variant (e.g. UM980/UM981) meets the use case.
 - MS621T is a rechargeable 3 V lithium cell; a generic CR1220 holder might be cheaper but would need charging-circuit changes and is not a drop-in.
-- Generic substitutes with changed land patterns or electrical roles (ESD5451N vs PESD5V0F1BL, BAT54H as charging diode, 1210 inductors, U4/U2/U3 replacements) need verification before fabrication; these are notes only and were not applied to the reference evaluation board. The LCSC 4.3H carrier sockets differ in body height from the KiCad standard `PinSocket` 3D model; verify engagement with the 7.6 mm lift before ordering.
+- Generic substitutes with changed land patterns or electrical roles (ESD5451N vs PESD5V0F1BL, BAT54H as charging diode, 1210 inductors, U4/U2/U3 replacements) need verification before fabrication; these are notes only and were not applied to the reference evaluation board. The LCSC 4.3H carrier sockets differ in body height from the KiCad standard `PinSocket` 3D model; the 6.5 mm nominal lift keeps the 2.0 mm male header insulation above the 4.3 mm socket; verify physical fit before ordering.
 - JLC/LCSC assembly pricing may differ from raw LCSC catalog prices and MOQs; this table is for relative cost-down planning.

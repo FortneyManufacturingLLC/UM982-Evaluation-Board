@@ -42,12 +42,12 @@ Options in the sidebar:
 - **Debug headers (J3/J4/J8/J9)** optionally populates the four bottom-side 1&times;2 debug headers.
 - **Carrier mounting holes** dropdowns for outer X1&ndash;X4 (3.4 mm), inner X5&ndash;X8 (2.5 mm) and
   medium X9&ndash;X12 (2.0 mm): **No hole**, **Hole (NPTH)** or **Standoff**. Standoffs use cheap
-  LCSC YIYUAN SMT parts: `C5221846` SMTSOM360BTR (7.53 mm) for female-header builds and
+  LCSC YIYUAN SMT parts: `C5221845` SMTSOM350BTR (6.53 mm) for female-header builds and
   `C5301783` SMTSOM310BTR (2.53 mm) for direct-solder builds, on 6.0 mm SMD pads. Hole
   positions are real cutouts in the carrier mesh; no-hole and standoff modes plug them flush.
 - **J6 carrier interface** dropdown: **2&times;14 female** (`C22436146` HC-PM200-4.3H-2x14PZ),
   **2&times;10 female** (`C22373861` HC-PM200-4.3H-2x10PZ), **2&times;14 direct-solder holes** or
-  **2&times;10 direct-solder holes**. Female interfaces use the nominal 7.6 mm lift with the
+  **2&times;10 direct-solder holes**. Female interfaces use the nominal 6.5 mm lift with the
   4.3 mm-high LCSC sockets (verify engagement); direct-solder interfaces use the 2.5 mm lift.
   The 3D views use the KiCad `PinSocket_2x14/2x10_P2.00mm_Vertical.step` geometry as a visual
   stand-in for the LCSC sockets.
@@ -56,7 +56,7 @@ Options in the sidebar:
   on the carrier under the debug headers).
 - **Antenna clearance is automatic**: direct-solder (2.5 mm) interfaces show two real 3.8 mm
   NPTH pass-through cutouts at the J5/J7 antenna-connector positions, so the connectors clear
-  the carrier and can be accessed from the underside; female-header (7.6 mm) interfaces already
+  the carrier and can be accessed from the underside; female-header (6.5 mm) interfaces already
   have vertical clearance and plug those cutouts.
 
 ### Configuration identifiers
@@ -71,7 +71,7 @@ README.
   - `dbg_ports`: `DBG0` or `DBG4` (all four debug headers)
   - example: `UM982EB-2x10CP-PPS11-DBG4`
 - **Carrier footprint** &mdash; `UM982EB-CAR-{interface}-{outer}-{inner}-{medium}-DBG{debug_iface}`
-  - `interface`: `F2x14`, `F2x10` (LCSC female socket + 7.53 mm SMT standoffs) or `H2x14`, `H2x10` (direct-solder holes + 2.53 mm SMT standoffs)
+  - `interface`: `F2x14`, `F2x10` (LCSC female socket + 6.53 mm SMT standoffs) or `H2x14`, `H2x10` (direct-solder holes + 2.53 mm SMT standoffs)
   - hole codes for outer/inner/medium: `S` standoff, `H` hole (NPTH), `N` no hole
   - `debug_iface`: `DBGN` no holes, `DBGH` pass-through holes, `DBGF` female standoffs
   - example: `UM982EB-CAR-F2x14-S-H-H-DBGN`
@@ -193,7 +193,7 @@ docs/REFERENCES.md             source documents and links
 
 | Footprint | Mounting |
 |---|---|
-| `UM982EB_Carrier_FemaleHeader` | **Default.** LCSC C5221846 SMTSOM360BTR SMT standoffs (7.53 mm) on 6.0 mm SMD pads + LCSC C22436146 4.3H 2x14 female socket for J6 |
+| `UM982EB_Carrier_FemaleHeader` | **Default.** LCSC C5221845 SMTSOM350BTR SMT standoffs (6.53 mm) on 6.0 mm SMD pads + LCSC C22436146 4.3H 2x14 female socket for J6 |
 | `UM982EB_Carrier_DirectSolder` | LCSC C5301783 SMTSOM310BTR SMT standoffs (2.53 mm) + 28 plated through-holes for direct-soldering the J6 pins |
 | `UM982EB_Carrier_StandIn` | All 12 holes + outline/markers, no hardware (use your own standoffs) |
 | `UM982EB_Holes_Outer4` / `Inner4` / `Medium4` | Hole groups only (NPTH Ã˜3.4 / Ã˜2.5 / Ã˜2.0 mm) |

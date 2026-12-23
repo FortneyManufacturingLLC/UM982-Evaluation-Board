@@ -11,7 +11,7 @@ Outputs (relative to the repository root):
   models/um982_header_variants.glb  2x10 centre male header overlay (J6_2x10)
   models/um982_carrier_hw.glb       LCSC SMT standoffs + 2x14/2x10 female sockets
                                     (LCSC C56596886/C56596882 male, C22436146/C22373861 female,
-                                     C5221846/C5301783 SMTSOM SMT standoffs)
+                                     C5221845/C5301783 SMTSOM SMT standoffs)
 
 The script writes temporary KiCad 8-format boards, calls ``kicad-cli pcb export
 glb``, then keeps only the named footprint nodes and packs the binary buffers
@@ -83,7 +83,7 @@ def model_path(path: Path) -> str:
 
 
 def footprint_text(ref: str, model: str, x: float, y: float, layer: str = "F.Cu", rot: float = 0.0,
-                   offset=(0.0, 0.0, 0.0), pad_xy=None) -> str:
+                   offset=(0.0, 0.0, 0.0), pad_xy=None, scale=(1.0, 1.0, 1.0)) -> str:
     pads = ""
     if pad_xy:
         px, py = pad_xy
@@ -99,7 +99,7 @@ def footprint_text(ref: str, model: str, x: float, y: float, layer: str = "F.Cu"
     (attr exclude_from_pos_files exclude_from_bom)
     (property "Reference" "{ref}" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "{uuid.uuid4()}") (effects (font (size 1 1) (thickness 0.15))))
     (property "Value" "{ref}" (at 0 2 0) (layer "F.Fab") (hide yes) (uuid "{uuid.uuid4()}") (effects (font (size 1 1) (thickness 0.15))))
-{pads}    (model "{model}" (offset (xyz {offset[0]:.3f} {offset[1]:.3f} {offset[2]:.3f})) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+{pads}    (model "{model}" (offset (xyz {offset[0]:.3f} {offset[1]:.3f} {offset[2]:.3f})) (scale (xyz {scale[0]:.6f} {scale[1]:.6f} {scale[2]:.6f})) (rotate (xyz 0 0 0)))
   )'''
 
 
@@ -318,9 +318,11 @@ def main():
     paths = {k: model_path(v) for k, v in STD_MODELS.items()}
     standoff = {
         # LCSC C5301783 SMTSOM310BTR (M3x5.56xL1+1.53 = 2.53 mm) and
-        # LCSC C5221846 SMTSOM360BTR (M3x5.56xL6+1.53 = 7.53 mm) SMT standoffs.
+        # LCSC C5221845 SMTSOM350BTR (M3x5.56xL5+1.53 = 6.53 mm) SMT standoffs.
+        # Female socket stack: 4.3 mm LCSC socket + 2.0 mm male header insulation = 6.3 mm;
+        # the 6.53 mm SMTSOM350BTR is the closest available LCSC SMT standoff.
         "2p5": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom310btr.step"),
-        "7p6": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom360btr.step"),
+        "7p6": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom350btr.step"),
     }
     with tempfile.TemporaryDirectory(prefix="um982-step-glb-") as td:
         work = Path(td)
@@ -355,10 +357,13 @@ def main():
                     lx, ly = carrier_local(wx, wz)
                     fps.append(footprint_text(f"{tag}{hkey}_{i}", standoff[hs], lx, ly))
         # J6 female header models use model origin at the first row of the array.
+        # KiCad's standard PinSocket STEP model is ~5.6 mm tall; the selected LCSC
+        # HC-PM200 4.3H sockets are 4.3 mm tall, so scale the stand-in model in Z.
+        socket_scale = (1.0, 1.0, 4.3 / 5.6)
         for ref, model, wz in (("J6F14", paths["socket_2x14"], 9.7),
                                ("J6F10", paths["socket_2x10"], 13.7)):
             lx, ly = carrier_local(69.0, wz)
-            fps.append(footprint_text(ref, model, lx, ly))
+            fps.append(footprint_text(ref, model, lx, ly, scale=socket_scale))
         src = export_board(cli, work, "carrier_hw", board_text(fps, (0.0, 0.0, 96.0, 66.0)))
         keep = {}
         for tag in ("SO", "SI", "SM"):

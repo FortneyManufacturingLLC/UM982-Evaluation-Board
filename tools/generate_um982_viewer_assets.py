@@ -50,9 +50,9 @@ LCSC_MALE_2X14 = "C56596886 YXY-PZ2.0-2X14PIN-DIP"
 LCSC_MALE_2X10 = "C56596882 YXY-PZ2.0-2X10PIN-DIP"
 LCSC_FEMALE_2X14 = "C22436146 HC-PM200-4.3H-2x14PZ"
 LCSC_FEMALE_2X10 = "C22373861 HC-PM200-4.3H-2x10PZ"
-LCSC_STANDOFF_FEMALE = "C5221846 SMTSOM360BTR (M3x5.56xL6+1.53mm, 7.53mm)"
+LCSC_STANDOFF_FEMALE = "C5221845 SMTSOM350BTR (M3x5.56xL5+1.53mm, 6.53mm)"
 LCSC_STANDOFF_LOW = "C5301783 SMTSOM310BTR (M3x5.56xL1+1.53mm, 2.53mm)"
-SMT_STANDOFF_FEMALE_FILE = "smt_standoff_smtsom360btr.step"
+SMT_STANDOFF_FEMALE_FILE = "smt_standoff_smtsom350btr.step"
 SMT_STANDOFF_LOW_FILE = "smt_standoff_smtsom310btr.step"
 
 
@@ -520,7 +520,7 @@ for dx, dz in DEBUG_PADS:
     scene.cylinder("debug_holes", DARK, dx, dz, 0.016, 0.019, 0.44, sides=18)
 
 # Debug-port female standoff/socket blocks (one 1x02 socket per debug connector)
-for node, height in (("debug_female_low", 2.42), ("debug_female_high", 7.50)):
+for node, height in (("debug_female_low", 2.42), ("debug_female_high", 6.43)):
     for dx, dz in DEBUG_CONNECTORS:
         x0, x1 = dx - 2.72, dx + 2.72
         z0, z1 = dz - 1.35, dz + 1.35
@@ -633,7 +633,7 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
          f'medium={medium_mode}; debug={debug_iface}; '
          + ('direct-solder 2.5 mm lift with SMT standoffs ' + standoff_desc + ', J3-J9 pass-through/debug option and automatic J5/J7 antenna clearance holes'
             if low_lift
-            else 'female-header 7.6 mm lift with LCSC 4.3H socket ' + female_part + ' (verify engagement), SMT standoffs ' + standoff_desc + ' and J3-J9 debug sockets')
+            else 'female-header 6.5 mm lift with LCSC 4.3H socket ' + female_part + ' (verify engagement), SMT standoffs ' + standoff_desc + ' and J3-J9 debug sockets')
          + '; eval-board outline 71.08 x 45.47 mm. Origin = eval-board centre. Copy carrier-footprints/3d into your project 3d/ folder.")'),
         '  (tags "UM982eb carrier mounting footprint configured")',
         '  (attr exclude_from_pos_files exclude_from_bom)',
@@ -734,7 +734,7 @@ print("wrote carrier_outputs.json", len(outputs), "configurations")
 HOLES_LOW = ["holes_2x14", "holes_2x10"]
 HOLES_HIGH = ["female_2x14", "female_2x10"]
 LOW = [0, -0.0025, 0]
-HIGH = [0, -0.0076, 0]
+HIGH = [0, -0.00653, 0]
 
 
 def layer(id_, glb, nodes=None, exclude=None, when=None, translation=None):
@@ -812,7 +812,7 @@ readme = (
     "Configurations:\n"
     "  PCB:                 {pcb_config}\n"
     "  Carrier footprint:   {carrier_config}\n"
-    "  Interface:           {interface} (female interfaces lift the eval board 7.6 mm;\n"
+    "  Interface:           {interface} (female interfaces lift the eval board 6.5 mm;\n"
     "                        direct-solder interfaces lift it 2.5 mm and include J5/J7 antenna clearance holes)\n"
     "  Mounting holes:      outer={outer}; inner={inner}; medium={medium}\n"
     "  Debug ports:         {debug_iface}\n"
@@ -821,7 +821,7 @@ readme = (
     "    J6 2x10 female socket: C22373861 HC-PM200-4.3H-2x10PZ (verify 4.3 mm body engagement)\n"
     "    J6 2x14 male header:   C56596886 YXY-PZ2.0-2X14PIN-DIP\n"
     "    J6 2x10 male header:   C56596882 YXY-PZ2.0-2X10PIN-DIP\n"
-    "    SMT standoff 7.53 mm:  C5221846 SMTSOM360BTR (M3x5.56xL6+1.53mm)\n"
+    "    SMT standoff 6.53 mm:  C5221845 SMTSOM350BTR (M3x5.56xL5+1.53mm)\n"
     "    SMT standoff 2.53 mm:  C5301783 SMTSOM310BTR (M3x5.56xL1+1.53mm)\n\n"
     "Files:\n"
     "  UM982EB_Carrier.kicad_mod  - configured footprint, origin at eval-board centre\n"
@@ -849,7 +849,7 @@ manifest = {
         ],
         "hints": ["Drag to orbit", "Scroll to zoom"],
         "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
-        "note_html": "The demo carrier has detailed copper pours/traces, vias, fiducials and KiCad stroke-font silkscreen. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5221846 SMTSOM360BTR (7.53 mm, female option) and C5301783 SMTSOM310BTR (2.53 mm, direct-solder option) on 6.0 mm SMD pads. Female-header interfaces lift the board 7.6 mm; direct-solder interfaces lift it 2.5 mm and automatically add J5/J7 antenna clearance holes. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
+        "note_html": "The demo carrier has detailed copper pours/traces, vias, fiducials and KiCad stroke-font silkscreen. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5221845 SMTSOM350BTR (6.53 mm, female option, matching 4.3 mm socket + 2.0 mm male header insulation) and C5301783 SMTSOM310BTR (2.53 mm, direct-solder option) on 6.0 mm SMD pads. Female-header interfaces lift the board 6.5 mm; direct-solder interfaces lift it 2.5 mm and automatically add J5/J7 antenna clearance holes. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
         "count_noun": "layers visible",
         "stage_badge": "UM982EB carrier configurator",
     },
@@ -895,7 +895,7 @@ manifest = {
          ]},
         {"id": "interface", "type": "select", "label": "J6 carrier interface", "default": "female_2x14",
          "section": "Carrier footprint", "wide": True,
-         "help": "LCSC hardware: female C22436146 (2x14) / C22373861 (2x10, 4.3H) on 7.53 mm SMT standoffs; direct-solder uses holes plus 2.53 mm SMT standoffs and adds J5/J7 antenna clearance holes.",
+         "help": "LCSC hardware: female C22436146 (2x14) / C22373861 (2x10, 4.3H) on 6.53 mm SMT standoffs; direct-solder uses holes plus 2.53 mm SMT standoffs and adds J5/J7 antenna clearance holes.",
          "options": [
              {"value": "female_2x14", "label": "2x14 female (C22436146) + SMT standoffs", "code": "F2x14"},
              {"value": "female_2x10", "label": "2x10 female (C22373861) + SMT standoffs", "code": "F2x10"},
