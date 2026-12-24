@@ -17,6 +17,8 @@ on:
       - 'tools/style_carrier_glbs.py'
       - 'tools/export_carrier_silk_strokes.py'
       - 'models/carrier_silk_strokes.json'
+      - 'tools/generate_carrier_schematic.py'
+      - 'tools/render_carrier_schematic.py'
       - 'tools/generate_um982_viewer_assets.py'
       - 'tools/check_um982_alignment.py'
       - 'tools/test_viewer.py'
@@ -93,6 +95,8 @@ jobs:
             --background opaque --floor --perspective --rotate "51,0,156" --zoom 0.86 \
             -o images/3d_bottom.png kicad/um982eb.kicad_pcb
           xvfb-run -a python3 .github/scripts/render_um982_images.py
+          # Carrier reference schematic snapshot (KiCad PDF export -> PNG).
+          python3 tools/render_carrier_schematic.py
           # Interactive configurator screenshot only (other README images are KiCad renders).
           python3 tools/capture_viewer_snapshots.py --html docs/index.html --images-dir images --only interactive-viewer
           # Playwright UI smoke tests + screenshot regression checks.

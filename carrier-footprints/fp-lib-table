@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "UM982EB_Carrier")(type "KiCad")(uri "${KIPRJMOD}/UM982EB_Carrier.pretty")(options "")(descr "UM982eb carrier footprints"))
+)

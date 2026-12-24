@@ -71,7 +71,11 @@ Other renders are in `images/`; `reports/` contains the schematic PDF, netlist a
 | `UM982EB-CAR-HOLES-OUTER4` · `INNER4` · `MEDIUM4` | Hole groups only (NPTH Ø3.4 / Ø2.5 / Ø2.0 mm) |
 | `UM982EB-CAR-HOLES-ALL8` · `ALL12` | Combined hole sets |
 
-Carrier hardware uses cheap LCSC parts: 2×14/2×10 male headers (`C56596886` / `C56596882`), 4.3 mm female sockets (`C22436146` / `C22373861`) and SMT standoffs (`C5301796` 6.5 mm and `C5301786` 4.0 mm above board). The standoffs use a 1.53 mm locating peg in a 4.22 mm carrier hole. Full part notes are in `carrier-footprints/README.md`; component sourcing notes for the eval board are in `manufacturing/LCSC_SOURCING.md`.
+Carrier hardware uses cheap LCSC parts: 2x14/2x10 male headers (`C56596886` / `C56596882`), 4.3 mm female sockets (`C22436146` / `C22373861`) and SMT standoffs (`C5301796` 6.5 mm and `C5301786` 4.0 mm above board). The standoffs use a 1.53 mm locating peg in a 4.22 mm carrier hole. Full part notes are in `carrier-footprints/README.md`; component sourcing notes for the eval board are in `manufacturing/LCSC_SOURCING.md`.
+
+Schematic support is in `carrier-footprints/UM982EB_Carrier.kicad_sym` (named 2x14, 2x10, debug variants and `VIN` power symbol) with a self-contained reference carrier schematic in `carrier-footprints/UM982EB_Carrier.kicad_sch`. The reference circuit is passive: the module symbol, an example 2x14 host header, VIN/GND power entry and an optional 10 uF bulk input capacitor. The eval board keeps its own 3.3 V LDO, 5 V LNA bias, input TVS/feedthrough and backup cell; carrier-side active circuitry is not required. See `carrier-footprints/README.md` for the symbol-to-footprint map and DNP-link notes.
+
+![Carrier reference schematic](images/carrier_schematic.png)
 
 | Female header + SMT standoffs | Eval board mounted | Direct solder |
 |:---:|:---:|:---:|
@@ -94,7 +98,7 @@ Inner and medium hole positions are photo-measured. Verify hole sizes, heights a
 | Path | Contents |
 |---|---|
 | `kicad/` | KiCad 9 project, footprints and STEP bodies |
-| `carrier-footprints/` | Carrier mount footprints + LCSC SMT standoff models |
+| `carrier-footprints/` | Carrier footprints, schematic symbols/reference circuit, LCSC SMT standoff models |
 | `manufacturing/` | BOM, placement, pin/net map, J6 pinout, LCSC sourcing notes |
 | `models/` | Viewer GLBs, carrier outputs and related assets |
 | `tools/` | Asset/export generators and snapshot capture |
@@ -112,6 +116,7 @@ Generated images, GLBs and configurator files are rebuilt by `.github/workflows/
 ```powershell
 python tools/export_kicad_step_glbs.py
 python tools/generate_um982_viewer_assets.py
+python tools/render_carrier_schematic.py
 python ../hardware-viewer/tools/build_viewer.py viewer.json
 ```
 
