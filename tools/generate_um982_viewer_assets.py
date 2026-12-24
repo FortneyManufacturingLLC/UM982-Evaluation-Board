@@ -810,6 +810,147 @@ layers += [
           when={"show_board": True, "j6_pins": "2x10"}),
 ]
 
+# Exploded-view multiplier: evaluation-board layers lift away from the carrier
+# while carrier board, holes, sockets, plugs and standoffs stay in place.
+for _l in layers:
+    _l["explode"] = 1.0 if _l["id"].startswith("eval_") else 0.0
+
+
+def build_inspector():
+    """Reference designator details for click-to-inspect in the shared viewer."""
+    import csv
+    bom = {}
+    bom_path = ROOT / "manufacturing" / "bom.csv"
+    if bom_path.is_file():
+        with bom_path.open(encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                ref = (row.get("Reference") or "").strip()
+                if ref:
+                    bom[ref] = row
+    placement = {}
+    place_path = ROOT / "manufacturing" / "placement.csv"
+    if place_path.is_file():
+        with place_path.open(encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                ref = (row.get("Reference") or "").strip()
+                if ref:
+                    placement[ref] = row
+    lcsc_by_ref = {}
+    lcsc_path = ROOT / "manufacturing" / "lcsc_bom.csv"
+    if lcsc_path.is_file():
+        with lcsc_path.open(encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                for ref in (row.get("References") or "").split(";"):
+                    ref = ref.strip()
+                    if ref:
+                        lcsc_by_ref[ref] = row
+    entries = {}
+    for ref in sorted(set(placement) | set(bom)):
+        b = bom.get(ref, {})
+        pl = placement.get(ref, {})
+        lc = lcsc_by_ref.get(ref, {})
+        value = (b.get("Value") or pl.get("Value") or "").strip()
+        footprint = (pl.get("Footprint") or b.get("Footprint") or "").strip()
+        desc = (b.get("Description") or "").strip()
+        fields = []
+        if pl.get("Side"):
+            fields.append({"label": "Side", "value": pl["Side"]})
+        if footprint:
+            fields.append({"label": "Footprint", "value": footprint})
+        if pl.get("X_mm") and pl.get("Y_mm"):
+            fields.append({"label": "Placement", "value": f"X {pl['X_mm']} \u00b7 Y {pl['Y_mm']} mm"})
+        lcsc = (lc.get("LCSC") or "").strip()
+        if lcsc:
+            fields.append({"label": "LCSC", "value": lcsc, "url": f"https://www.lcsc.com/search?q={lcsc}"})
+        if lc.get("MPN"):
+            fields.append({"label": "MPN", "value": lc["MPN"]})
+        if lc.get("Manufacturer"):
+            fields.append({"label": "Manufacturer", "value": lc["Manufacturer"]})
+        price = (lc.get("Unit_USD_at_first_break") or "").strip()
+        if price and price.upper() != "N/A":
+            fields.append({"label": "Est. unit price", "value": f"${price} (qty {lc.get('Break_Qty', '?')})"})
+        note = (lc.get("Note") or "").strip()
+        entry = {
+            "title": ref,
+            "subtitle": value or "Component",
+            "badge": footprint,
+            "description": desc if desc else note,
+            "fields": fields,
+        }
+        if lcsc:
+            entry["link"] = {"label": f"Search {lcsc} on LCSC", "url": f"https://www.lcsc.com/search?q={lcsc}"}
+        entries[ref] = entry
+    # Alternative J6 model node and overlays.
+    for key in ("J6", "J6_2x10", "J6_2x14"):
+        if "J6" in entries:
+            entries[key] = dict(entries["J6"], title="J6 \u00b7 2\u00d714 male header" if key != "J6_2x10" else "J6 \u00b7 2\u00d710 centre male header")
+    entries["eval_barrels"] = {
+        "title": "Plated copper barrels", "subtitle": "Plated through-hole walls",
+        "badge": "PTH", "fields": [{"label": "Count", "value": "74 plated signal/power holes"}],
+        "description": "Inward-facing copper plating inside the evaluation-board through holes, visible from top and bottom.",
+    }
+    entries["iface_holes_2x14"] = {
+        "title": "J6 direct-solder holes", "subtitle": "2\u00d714 plated through-holes", "badge": "PTH",
+        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "2.5 mm SMT standoffs"}],
+    }
+    entries["iface_holes_2x10"] = {
+        "title": "J6 direct-solder holes", "subtitle": "2\u00d710 plated through-holes", "badge": "PTH",
+        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "2.5 mm SMT standoffs"}],
+    }
+    entries["debug_holes"] = {
+        "title": "Debug pass-through holes", "subtitle": "J3/J4/J8/J9 clearance", "badge": "PTH",
+        "description": "Plated holes under the optional evaluation-board debug headers for direct-solder carriers.",
+    }
+    entries["debug_female_low"] = {
+        "title": "Debug sockets", "subtitle": "1\u00d702 female sockets \u00b7 2.5 mm lift", "badge": "LCSC",
+        "description": "Carrier-side debug sockets sized for the 2.5 mm direct-solder carrier stack.",
+    }
+    entries["debug_female_high"] = {
+        "title": "Debug sockets", "subtitle": "1\u00d702 female sockets \u00b7 6.5 mm lift", "badge": "LCSC",
+        "description": "Carrier-side debug sockets sized for the 6.5 mm female-interface carrier stack.",
+    }
+    for tag, hlabel, height, part, note in (
+        ("SO", "Outer X1\u2013X4", "6.5", "C5301796", "SMTSOM365BTR M3 standoff, 6.5 mm above board + 1.53 mm locating peg"),
+        ("SI", "Inner X5\u2013X8", "6.5", "C5301796", "SMTSOM365BTR M3 standoff, 6.5 mm above board + 1.53 mm locating peg"),
+        ("SM", "Medium X9\u2013X12", "6.5", "C5301796", "SMTSOM365BTR M3 standoff, 6.5 mm above board + 1.53 mm locating peg"),
+    ):
+        for hkey, hval in (("25", "2.5"), ("76", "6.5")):
+            for i in range(1, 5):
+                key = f"{tag}{hkey}_{i}"
+                if hkey == "25":
+                    hd, pn, lcsc, desc = "2.5", "C49236535", "C49236535", "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg"
+                else:
+                    hd, pn, lcsc, desc = "6.5", "C5301796", "C5301796", "SMTSOM365BTR M3 standoff, 6.5 mm above board + 1.53 mm locating peg"
+                entries[key] = {
+                    "title": f"M3 SMT standoff \u00b7 {hd} mm", "subtitle": f"{hlabel} \u00b7 #{i}",
+                    "badge": lcsc, "description": desc,
+                    "fields": [
+                        {"label": "Height above board", "value": f"{hd} mm"},
+                        {"label": "Locating peg", "value": "1.53 mm"},
+                        {"label": "Solder pad", "value": "6.4 mm SMD"},
+                        {"label": "LCSC", "value": lcsc, "url": f"https://www.lcsc.com/search?q={lcsc}"},
+                    ],
+                    "link": {"label": f"Search {lcsc} on LCSC", "url": f"https://www.lcsc.com/search?q={lcsc}"},
+                }
+    entries["J6F14"] = {
+        "title": "2\u00d714 female socket", "subtitle": "HC-PM200-4.3H-2x14PZ", "badge": "C22436146",
+        "description": "4.3 mm high 2.00 mm pitch female header on 6.5 mm SMT standoffs.",
+        "fields": [{"label": "LCSC", "value": "C22436146", "url": "https://www.lcsc.com/search?q=C22436146"},
+                   {"label": "Body height", "value": "4.3 mm"}, {"label": "Pitch", "value": "2.00 mm"}],
+        "link": {"label": "Search C22436146 on LCSC", "url": "https://www.lcsc.com/search?q=C22436146"},
+    }
+    entries["J6F10"] = {
+        "title": "2\u00d710 female socket", "subtitle": "HC-PM200-4.3H-2x10PZ", "badge": "C22373861",
+        "description": "4.3 mm high 2.00 mm pitch female header on 6.5 mm SMT standoffs.",
+        "fields": [{"label": "LCSC", "value": "C22373861", "url": "https://www.lcsc.com/search?q=C22373861"},
+                   {"label": "Body height", "value": "4.3 mm"}, {"label": "Pitch", "value": "2.00 mm"}],
+        "link": {"label": "Search C22373861 on LCSC", "url": "https://www.lcsc.com/search?q=C22373861"},
+    }
+    return entries
+
+
+INSPECTOR = build_inspector()
+
 readme = (
     "UM982EB carrier footprint - Fortney Manufacturing LLC\n"
     "License: CERN-OHL-S-2.0 (hardware/CAD)\n\n"
@@ -828,7 +969,8 @@ readme = (
     "    SMT standoff 6.5 mm:   C5301796 SMTSOM365BTR (M3x5.56xL6.5+1.53mm; +1.53mm locating peg into carrier)\n"
     "    SMT standoff 2.5 mm:   C49236535 SMTSOM325BTR (M3x5.56xL2.5+1.53mm; +1.53mm locating peg into carrier)\n\n"
     "Files:\n"
-    "  UM982EB_Carrier.kicad_mod  - configured footprint, origin at eval-board centre\n"
+    "  {carrier_config}.kicad_mod - configured footprint, origin at eval-board centre;\n"
+    "                               footprint name and F.SilkS identifier match the carrier ID\n"
     "  3d/*.step                  - LCSC SMT standoff model(s) referenced by the footprint\n\n"
     "The footprint references SMT standoffs as ${KIPRJMOD}/3d/smt_standoff_*.step. Standoff pads\n"
     "are 6.4 mm SMD pads with a 4.22 mm NPTH locating hole for the 1.53 mm peg on the underside\n"
@@ -919,21 +1061,79 @@ manifest = {
     ],
     "identifiers": [
         {"id": "pcb_config", "label": "PCB configuration",
-         "template": "UM982EB-{j6_pins}-PPS{pps_j2}{pps_j1}-DBG{dbg_ports}"},
+         "template": "UM982EB-{j6_pins}-PPS{pps_j2}{pps_j1}-DBG{dbg_ports}",
+         "help": "Shown in download filenames and silkscreened on the evaluation board."},
         {"id": "carrier_config", "label": "Carrier footprint",
-         "template": "UM982EB-CAR-{interface}-{outer}-{inner}-{medium}-DBG{debug_iface}"},
+         "template": "UM982EB-CAR-{interface}-{outer}-{inner}-{medium}-DBG{debug_iface}",
+         "help": "Footprint file name, KiCad footprint name and F.SilkS identifier on the carrier."},
     ],
     "layers": layers,
     "attachments": [
         {"id": SMT_STANDOFF_LOW_FILE, "path": f"carrier-footprints/3d/{SMT_STANDOFF_LOW_FILE}"},
         {"id": SMT_STANDOFF_FEMALE_FILE, "path": f"carrier-footprints/3d/{SMT_STANDOFF_FEMALE_FILE}"},
     ],
+    "canvas_controls": [
+        {"control": "show_board", "label": "Eval board"},
+        {"control": "show_carrier", "label": "Carrier"},
+    ],
+    "presets": [
+        {"id": "full_female", "label": "Full eval + female header", "view": "iso",
+         "controls": {"show_board": True, "show_carrier": True, "j6_pins": "2x14",
+                      "pps_j1": False, "pps_j2": False, "dbg_ports": False,
+                      "interface": "female_2x14", "outer": "standoff", "inner": "hole",
+                      "medium": "hole", "debug_iface": "none"}},
+        {"id": "direct_solder", "label": "Direct-solder minimal", "view": "iso",
+         "controls": {"show_board": True, "show_carrier": True, "j6_pins": "2x14",
+                      "pps_j1": False, "pps_j2": False, "dbg_ports": False,
+                      "interface": "holes_2x14", "outer": "standoff", "inner": "hole",
+                      "medium": "hole", "debug_iface": "none"}},
+        {"id": "pps_debug", "label": "PPS + debug breakout", "view": "iso",
+         "controls": {"show_board": True, "show_carrier": True, "j6_pins": "2x14",
+                      "pps_j1": True, "pps_j2": True, "dbg_ports": True,
+                      "interface": "female_2x14", "outer": "standoff", "inner": "hole",
+                      "medium": "hole", "debug_iface": "hole"}},
+        {"id": "bare_carrier", "label": "Bare carrier", "view": "iso",
+         "controls": {"show_board": False, "show_carrier": True, "j6_pins": "2x14",
+                      "pps_j1": False, "pps_j2": False, "dbg_ports": False,
+                      "interface": "female_2x14", "outer": "standoff", "inner": "hole",
+                      "medium": "hole", "debug_iface": "none"}},
+    ],
+    "constraints": [
+        {"id": "j6_2x14_on_2x10", "level": "error",
+         "when": {"show_board": True, "j6_pins": "2x14", "interface": ["female_2x10", "holes_2x10"]},
+         "message": "A 2\u00d710 carrier interface cannot accept the full 2\u00d714 J6 pin field. Choose a 2\u00d714 interface or 2\u00d710 centre pins."},
+        {"id": "j6_2x10_on_2x14", "level": "warn",
+         "when": {"show_board": True, "j6_pins": "2x10", "interface": ["female_2x14", "holes_2x14"]},
+         "message": "The 2\u00d714 carrier interface leaves the outer four rows unmated with 2\u00d710 centre pins."},
+        {"id": "no_j6_pins", "level": "warn",
+         "when": {"show_board": True, "j6_pins": "none", "interface": ["female_2x14", "female_2x10", "holes_2x14", "holes_2x10"]},
+         "message": "No J6 male pins are selected on the evaluation board, so the carrier interface has nothing to mate with."},
+        {"id": "debug_low_no_clearance", "level": "warn",
+         "when": {"show_board": True, "dbg_ports": True, "debug_iface": "none", "interface": ["holes_2x14", "holes_2x10"]},
+         "message": "Populated debug headers J3/J4/J8/J9 need clearance on a 2.5 mm direct-solder carrier. Add pass-through holes or use a 6.5 mm female interface."},
+        {"id": "debug_sockets_unmated", "level": "warn",
+         "when": {"show_board": True, "dbg_ports": False, "debug_iface": "standoff"},
+         "message": "Carrier debug sockets are enabled but no debug headers are selected on the evaluation board; the sockets will sit unmated."},
+        {"id": "debug_holes_unused", "level": "info",
+         "when": {"show_board": True, "dbg_ports": False, "debug_iface": "hole"},
+         "message": "Debug pass-through holes are present, but J3/J4/J8/J9 headers are not selected on the evaluation board."},
+    ],
+    "explode": {"enabled": True, "max_mm": 6.0, "label": "Explode"},
+    "inspector": INSPECTOR,
     "downloads": [
         {"id": "carrier_footprint", "kind": "text", "label": "Carrier footprint (.kicad_mod)",
+         "help": "Configured KiCad footprint, origin at evaluation-board centre",
          "filename": "{carrier_config}.kicad_mod",
          "source": "models/carrier_outputs.json",
          "key": "{interface}/{outer}/{inner}/{medium}/{debug_iface}", "field": "footprint"},
+        {"id": "carrier_pcb", "kind": "kicad_pcb", "label": "Carrier starter board (.kicad_pcb)",
+         "help": "96 \u00d7 66 mm carrier outline with the selected footprint placed",
+         "filename": "{carrier_config}.kicad_pcb",
+         "source": "models/carrier_outputs.json",
+         "key": "{interface}/{outer}/{inner}/{medium}/{debug_iface}", "field": "footprint",
+         "board": {"width": 96.0, "height": 66.0, "footprint_x": 48.0, "footprint_y": 33.0, "thickness": 1.6}},
         {"id": "carrier_bundle", "kind": "zip", "label": "Carrier footprint + 3D models (.zip)",
+         "help": "Footprint plus the two LCSC SMT standoff STEP models",
          "filename": "{carrier_config}.zip",
          "source": "models/carrier_outputs.json",
          "key": "{interface}/{outer}/{inner}/{medium}/{debug_iface}", "field": "footprint",

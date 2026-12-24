@@ -36,7 +36,14 @@ SRC_BOARD = ROOT / "kicad" / "um982eb.kicad_pcb"
 OUT_GLB = MODELS / "um982eb_surface.glb"
 
 BOARD_W, BOARD_H, BOARD_R = 71.08, 45.47, 2.54
-BOARD_THICKNESS = 1.6
+# KiCad 9's GLB exporter emits the evaluation-board substrate with its bottom
+# at y=0 and top at y=1.51 mm (the nominal 1.6 mm stackup minus mask/copper).
+# Keep the textured overlay and plated barrels flush with the actual exported
+# geometry so holes and silkscreen don't float or shift in perspective.
+BOARD_TOP = 1.51
+BOARD_BOTTOM = 0.0
+OVERLAY_TOP_Y = BOARD_TOP + 0.004
+OVERLAY_BOTTOM_Y = BOARD_BOTTOM - 0.004
 TEX_W = 3072
 TEX_H = round(TEX_W * BOARD_H / BOARD_W)
 
@@ -151,18 +158,29 @@ def parse_excellon(path: Path, holes: list):
 
 
 def hole_alpha(holes, target_w: int, target_h: int, bounds):
+    """Rasterise transparent drill cut-outs directly in board coordinates.
+
+    The rendered SVG page has a small KiCad export margin (``bounds`` starts at
+    ~0.3 mm), but ``render_alpha`` crops that margin away so texture pixel (0,0)
+    corresponds to board coordinate (0,0).  Drill files are already in board
+    coordinates, so they must be scaled directly (not shifted by ``bounds``).
+    Supersampling keeps the alpha-tested hole rims smooth at close zoom.
+    """
     from PIL import Image, ImageDraw
     import numpy as np
 
     ex0, ey0, ex1, ey1 = bounds
     scale = target_w / (ex1 - ex0)
-    im = Image.new("L", (target_w, target_h), 0)
+    ss = 2
+    sw, sh = target_w * ss, target_h * ss
+    im = Image.new("L", (sw, sh), 0)
     draw = ImageDraw.Draw(im)
     for x, y, dia in holes:
-        bx = (x - ex0) * scale
-        by = (y - ey0) * scale
-        r = max(1.0, dia / 2.0 * scale)
+        bx = x * scale * ss
+        by = y * scale * ss
+        r = max(1.0, dia / 2.0 * scale * ss)
         draw.ellipse((bx - r, by - r, bx + r, by + r), fill=255)
+    im = im.resize((target_w, target_h), Image.LANCZOS)
     return np.asarray(im, dtype=np.float32) / 255.0
 
 
@@ -249,8 +267,8 @@ def barrel_mesh(pth_holes):
             x1, z1 = ring[(i + 1) % sides]
             am = 2 * math.pi * (i + 0.5) / sides
             inward = (-math.cos(am), 0.0, -math.sin(am))
-            b0, b1 = (x0, 0.0, z0), (x1, 0.0, z1)
-            t0, t1 = (x0, 1.6, z0), (x1, 1.6, z1)
+            b0, b1 = (x0, BOARD_BOTTOM + 0.004, z0), (x1, BOARD_BOTTOM + 0.004, z1)
+            t0, t1 = (x0, BOARD_TOP, z0), (x1, BOARD_TOP, z1)
             add_tri(b0, b1, t1, inward)
             add_tri(b0, t1, t0, inward)
     return pos, norm
@@ -261,8 +279,8 @@ def write_surface_glb(path: Path, top_png: bytes, bottom_png: bytes, barrels=([]
     outline = rounded_rect_pts(0.0, BOARD_W, 0.0, BOARD_H, BOARD_R, n=10)
     def uv_fn(x, z):
         return ((x - 0.0) / BOARD_W, (z - 0.0) / BOARD_H)
-    top_pos, top_norm, top_uv = face_mesh(outline, BOARD_THICKNESS + 0.008, 1.0, uv_fn)
-    bot_pos, bot_norm, bot_uv = face_mesh(outline, -0.008, -1.0, uv_fn)
+    top_pos, top_norm, top_uv = face_mesh(outline, OVERLAY_TOP_Y, 1.0, uv_fn)
+    bot_pos, bot_norm, bot_uv = face_mesh(outline, OVERLAY_BOTTOM_Y, -1.0, uv_fn)
 
     binary = bytearray()
     buffer_views = []
