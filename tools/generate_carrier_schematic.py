@@ -315,16 +315,11 @@ def main() -> None:
         ")\n", encoding="utf-8", newline="\n")
 
     # ---- standard symbols for the embedded lib_symbols block ------------
-    conn_src = find_std_lib("Connector_Generic.kicad_sym").read_text(encoding="utf-8")
     dev_src = find_std_lib("Device.kicad_sym").read_text(encoding="utf-8")
     power_src = find_std_lib("power.kicad_sym").read_text(encoding="utf-8")
 
-    conn_1x02 = extract_symbol(conn_src, "Conn_01x02")
-    conn_2x14 = extract_symbol(conn_src, "Conn_02x14_Odd_Even")
     cap_block = extract_symbol(dev_src, "C")
     gnd_block = extract_symbol(power_src, "GND")
-    conn_1x02_pins = parse_symbol_pins(conn_1x02)
-    conn_2x14_pins = parse_symbol_pins(conn_2x14)
     cap_pins = parse_symbol_pins(cap_block)
 
     embedded_libs = [
@@ -333,8 +328,6 @@ def main() -> None:
         embed_symbol(sym_2x10, "UM982EB_Carrier", "UM982EB_Carrier_2x10"),
         embed_symbol(sym_2x10_dbg, "UM982EB_Carrier", "UM982EB_Carrier_2x10_DBG"),
         embed_symbol(vin_symbol(), "UM982EB_Carrier", "VIN"),
-        embed_symbol(conn_1x02, "Connector_Generic", "Conn_01x02"),
-        embed_symbol(conn_2x14, "Connector_Generic", "Conn_02x14_Odd_Even"),
         embed_symbol(cap_block, "Device", "C"),
         embed_symbol(gnd_block, "power", "GND"),
     ]
@@ -345,8 +338,10 @@ def main() -> None:
     def add(s: str) -> None:
         items.append(s)
 
-    # Module J1 (2x14) and example host header J2.
-    mod_x, mod_y = 78.0, 88.0
+    # J1 is the single carrier-side connector symbol: the UM982eb J6 interface.
+    # Power and signals all enter/leave through its 28 pins; there is deliberately
+    # no second host header or 2-pin power connector in this reference schematic.
+    mod_x, mod_y = 85.0, 88.0
     for num, info in pins_2x14.items():
         px = mod_x + info["x"]
         py = mod_y - info["y"]
@@ -364,46 +359,9 @@ def main() -> None:
         [str(n) for n in sorted(pins_2x14)],
         ref_at=(mod_x, mod_y - 22.4), val_at=(mod_x, mod_y + 23.9)))
 
-    host_x, host_y = 220.0, 88.0
-    for num_s in sorted(conn_2x14_pins, key=lambda s: int(s)):
-        num = int(num_s)
-        sx, sy = conn_2x14_pins[num_s]
-        px = host_x + sx
-        py = host_y - sy
-        net = PIN_NAMES[num]
-        if sx < 0:
-            add(wire(px, py, px - 4.45, py, f"j2-{num}"))
-            add(label(net, px - 4.45, py, "right", f"j2-{num}"))
-        else:
-            add(wire(px, py, px + 4.45, py, f"j2-{num}"))
-            add(label(net, px + 4.45, py, "left", f"j2-{num}"))
-    add(symbol_instance(
-        "Connector_Generic:Conn_02x14_Odd_Even", host_x, host_y, 0,
-        "J2", "HOST_2x14",
-        "Connector_PinHeader_2.54mm:PinHeader_2x14_P2.54mm_Vertical",
-        "Example host interface header; replace with host MCU/connector",
-        [str(n) for n in range(1, 29)],
-        ref_at=(host_x, host_y - 21.4), val_at=(host_x, host_y + 21.4)))
-
-    # Power input J3 and optional bulk capacitor C1.
-    pwr_x, pwr_y = 45.0, 160.0
-    j3_pins = []
-    for num_s, net, just in (("1", "VIN", "left"), ("2", "GND", "left")):
-        sx, sy = pin_transform(*conn_1x02_pins[num_s], 180.0)
-        px = pwr_x + sx
-        py = pwr_y - sy
-        add(wire(px, py, px + 8.0, py, f"j3-{num_s}"))
-        add(label(net, px + 8.0, py, just, f"j3-{num_s}"))
-        j3_pins.append(num_s)
-    add(symbol_instance(
-        "Connector_Generic:Conn_01x02", pwr_x, pwr_y, 180,
-        "J3", "PWR_IN",
-        "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-        "Carrier power input: VIN (eval-board input) and GND",
-        ["1", "2"],
-        ref_at=(pwr_x, pwr_y - 7.1), val_at=(pwr_x, pwr_y + 8.9)))
-
-    cap_x, cap_y = 94.0, 160.0
+    # Optional carrier-side VIN bulk capacitor.  VIN and GND are the same nets
+    # as J6 pin 6 and pins 14/17/20/22 on J1 via the local net labels.
+    cap_x, cap_y = 72.0, 159.0
     c1_top = cap_y - cap_pins["1"][1]
     c1_bot = cap_y - cap_pins["2"][1]
     vin_y = c1_top - 5.08
@@ -428,25 +386,47 @@ def main() -> None:
         hide_ref=True))
 
     # Sheet text and notes.
-    add(text_item("UM982EB CARRIER REFERENCE", 18.0, 24.0, 2.6, 0.36, key="title"))
-    add(text_item("Passive carrier interface - module symbol, host breakout and optional VIN bulk capacitance",
-                  18.0, 30.0, 1.35, 0.18, key="subtitle"))
+    add(text_item("UM982EB CARRIER REFERENCE", 18.0, 22.0, 2.6, 0.36, key="title"))
+    add(text_item("Single carrier-side J6 interface symbol; no separate host header or power connector",
+                  18.0, 28.0, 1.35, 0.18, key="subtitle"))
     notes = [
-        "J1 = UM982EB_Carrier_2x14 (shown); 2x10 symbol uses J6 pins 5-24 only.",
-        "Footprints: F2x14/F2x10 = 6.5 mm standoffs + female socket;",
-        "H2x14/H2x10 = 4.0 mm standoffs + direct-solder PTH; M3 screws at X1-X4.",
-        "Eval board has its own 3.3 V LDO, 5 V LNA bias, input TVS,",
-        "feedthrough capacitor and backup cell.",
-        "Eval-board DNP links: R65 SDRY, R53 RTK, R57 ERR, R82/R85 I2C -",
-        "populate before using those nets; add I2C pull-ups on the host side.",
-        "Debug pads 29-36 = J3/J4/J8/J9 optional sockets/pass-through.",
+        "J1 = UM982EB_Carrier_2x14 (shown); the",
+        "only connector symbol in this reference.",
+        "The 2x10 symbol uses J6 pins 5-24 only",
+        "(pins 1-4 and 25-28 are not present).",
+        "",
+        "Footprints: F2x14/F2x10 = 6.5 mm",
+        "standoffs + 4.3 mm female socket;",
+        "H2x14/H2x10 = 4.0 mm standoffs +",
+        "direct-solder PTH; M3 screws at X1-X4.",
+        "",
+        "Power enters through J1: VIN = J6 pin 6;",
+        "GND = J6 pins 14, 17, 20, 22.",
+        "No separate 2-pin power connector is",
+        "required - feed VIN/GND from your host",
+        "connector or carrier regulator.",
+        "",
+        "Eval board provides its own 3.3 V LDO,",
+        "5 V LNA bias, input TVS, feedthrough",
+        "capacitor and backup cell.",
+        "",
+        "Eval-board DNP links: R65 SDRY, R53 RTK,",
+        "R57 ERR, R82/R85 I2C - populate before",
+        "use; add I2C pull-ups on the host side.",
+        "Debug pads 29-36 = J3/J4/J8/J9 optional",
+        "sockets/pass-through.",
     ]
+    ty = 47.0
     for i, txt in enumerate(notes):
-        add(text_item(txt, 28.0, 118.0 + i * 3.9, 1.25, 0.15, key=f"note{i}"))
-    add(text_item("J3: supply VIN on J6 pin 6; GND on J6 pins 14, 17, 20, 22.",
-                  43.0, 181.0, 1.25, 0.15, key="power-note"))
-    add(text_item("C1 optional carrier bulk capacitance; J2 is an example host header.",
-                  43.0, 185.5, 1.25, 0.15, key="power-note2"))
+        if txt:
+            add(text_item(txt, 145.0, ty, 1.25, 0.15, key=f"note{i}"))
+            ty += 3.7
+        else:
+            ty += 1.6
+    add(text_item("C1 = optional carrier VIN bulk capacitor (10 uF).",
+                  85.0, 156.5, 1.25, 0.15, key="power-note"))
+    add(text_item("Eval board already carries its own input protection and regulators.",
+                  85.0, 161.5, 1.25, 0.15, key="power-note2"))
 
     sch = f'''(kicad_sch (version 20230819) (generator eeschema)
   (uuid {ROOT_UUID})
@@ -455,8 +435,8 @@ def main() -> None:
     (title "UM982EB carrier reference")
     (rev "1.0")
     (company "Fortney Manufacturing LLC")
-    (comment 1 "Reference carrier circuit for the UM982eb evaluation board")
-    (comment 2 "Passive routing, optional bulk input capacitor; see carrier-footprints/README.md")
+    (comment 1 "Reference carrier interface for the UM982eb evaluation board (single J6 interface)")
+    (comment 2 "No separate host header or 2-pin power connector; VIN/GND are on J6")
   )
   (lib_symbols
 {chr(10).join("    " + b.replace(chr(10), chr(10) + "    ") for b in embedded_libs)}
