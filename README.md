@@ -45,6 +45,7 @@ Each board and carrier build has an identifier, shown in the configurator, used 
   - `interface`: `F2x14`, `F2x10` (female socket + 6.5 mm standoffs), or `H2x14`, `H2x10` (direct-solder holes + 4.0 mm standoffs)
   - `outer`, `inner`, `medium` holes: `S` standoff, `H` NPTH hole, `N` no hole
   - `debug_iface`: `DBGN` no holes, `DBGH` pass-through holes, `DBGF` female sockets
+  - Generated footprints keep J6 pin numbering: 2x14 uses pads 1-28; the 2x10 centre-row variant uses pads 5-24 (not renumbered 1-20), and debug pads are always 29-36
   - default, and silkscreened on the carrier footprint: `UM982EB-CAR-F2x14-S-H-H-DBGN`
 
 ## Board

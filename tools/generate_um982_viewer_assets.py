@@ -803,25 +803,27 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
     if low_lift:
         for hi, (x, z) in enumerate((J5_POS, J7_POS)):
             lines.append(pad_npth(lx(x), lz(z), ANTENNA_HOLE_DRILL, f"{key}-ant-{hi}"))
-    # J6 interface pads
+    # J6 interface pads: preserve the evaluation-board J6 pin numbers.
+    # 2x14 uses pins 1..28; the 2x10 centre-header variant uses pins 5..24.
     female_pad, female_drill = (1.35, 0.8) if is_female else (1.8, 1.0)
-    n = 0
     for ri in rows:
         z = -13.035 + 2.0 * ri
-        for x in (33.46, 31.46):
-            n += 1
-            shape = "rect" if n == 1 else "circle"
-            lines.append(pad_pth(str(n), x, z, female_pad, female_drill, shape, f"{key}-j6-{n}"))
+        for ci, x in enumerate((33.46, 31.46)):
+            pin = 2 * ri + ci + 1
+            shape = "rect" if (ri == rows[0] and ci == 0) else "circle"
+            lines.append(pad_pth(str(pin), x, z, female_pad, female_drill, shape,
+                                 f"{key}-j6-{pin}"))
     if is_female:
         row0_z = -13.035 + 2.0 * rows[0]
         models_to_add.append(model(
             f"${{KICAD9_3DMODEL_DIR}}/Connector_PinSocket_2.00mm.3dshapes/PinSocket_2x{pins}_P2.00mm_Vertical.step",
             33.46, row0_z))
-    # Debug-port breakout option
+    # Debug-port breakout option.  Keep a fixed 29..36 range independent of the
+    # J6 interface so these pads never collide with omitted 2x10 J6 pins.
     if debug_iface in ("hole", "standoff"):
         for di, (x, z) in enumerate(DEBUG_PADS):
-            n += 1
-            lines.append(pad_pth(str(n), lx(x), lz(z), 1.70, 1.0, "circle", f"{key}-dbg-{di}"))
+            pin = 29 + di
+            lines.append(pad_pth(str(pin), lx(x), lz(z), 1.70, 1.0, "circle", f"{key}-dbg-{pin}"))
         if debug_iface == "standoff":
             for ci, (cx_abs, cz_abs) in enumerate(DEBUG_CONNECTORS):
                 # KiCad's PinSocket_1x02 model origin is at pin 1; with the 90 deg
@@ -1062,20 +1064,20 @@ def build_inspector():
         "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "4.0 mm SMT standoffs"}],
     }
     entries["pads_iface_holes_2x10"] = {
-        "title": "J6 direct-solder holes", "subtitle": "2\u00d710 plated through-holes", "badge": "PTH",
-        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "4.0 mm SMT standoffs"}],
+        "title": "J6 direct-solder holes", "subtitle": "2\u00d710 plated through-holes \u00b7 J6 pins 5\u201324", "badge": "PTH",
+        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Pin numbers", "value": "J6 pins 5\u201324 (not renumbered)"}, {"label": "Lift", "value": "4.0 mm SMT standoffs"}],
     }
     entries["pads_iface_female_2x14"] = {
         "title": "J6 female socket pads", "subtitle": "2\u00d714 plated through-holes", "badge": "PTH",
         "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "6.5 mm SMT standoffs"}],
     }
     entries["pads_iface_female_2x10"] = {
-        "title": "J6 female socket pads", "subtitle": "2\u00d710 plated through-holes", "badge": "PTH",
-        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "6.5 mm SMT standoffs"}],
+        "title": "J6 female socket pads", "subtitle": "2\u00d710 plated through-holes \u00b7 J6 pins 5\u201324", "badge": "PTH",
+        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Pin numbers", "value": "J6 pins 5\u201324 (not renumbered)"}, {"label": "Lift", "value": "6.5 mm SMT standoffs"}],
     }
     entries["debug_pads"] = {
         "title": "Debug pass-through holes", "subtitle": "J3/J4/J8/J9 clearance", "badge": "PTH",
-        "description": "Plated holes under the optional evaluation-board debug headers for direct-solder carriers.",
+        "description": "Plated holes under the optional evaluation-board debug headers for direct-solder carriers; numbered 29\u201336 on every interface variant.",
     }
     entries["debug_female_low"] = {
         "title": "Debug sockets", "subtitle": "1\u00d702 female sockets \u00b7 4.0 mm lift", "badge": "LCSC",

@@ -10155,12 +10155,16 @@
     },
     "pads_iface_holes_2x10": {
       "title": "J6 direct-solder holes",
-      "subtitle": "2×10 plated through-holes",
+      "subtitle": "2×10 plated through-holes · J6 pins 5–24",
       "badge": "PTH",
       "fields": [
         {
           "label": "Row spacing",
           "value": "2.00 mm"
+        },
+        {
+          "label": "Pin numbers",
+          "value": "J6 pins 5–24 (not renumbered)"
         },
         {
           "label": "Lift",
@@ -10185,12 +10189,16 @@
     },
     "pads_iface_female_2x10": {
       "title": "J6 female socket pads",
-      "subtitle": "2×10 plated through-holes",
+      "subtitle": "2×10 plated through-holes · J6 pins 5–24",
       "badge": "PTH",
       "fields": [
         {
           "label": "Row spacing",
           "value": "2.00 mm"
+        },
+        {
+          "label": "Pin numbers",
+          "value": "J6 pins 5–24 (not renumbered)"
         },
         {
           "label": "Lift",
@@ -10202,7 +10210,7 @@
       "title": "Debug pass-through holes",
       "subtitle": "J3/J4/J8/J9 clearance",
       "badge": "PTH",
-      "description": "Plated holes under the optional evaluation-board debug headers for direct-solder carriers."
+      "description": "Plated holes under the optional evaluation-board debug headers for direct-solder carriers; numbered 29–36 on every interface variant."
     },
     "debug_female_low": {
       "title": "Debug sockets",
