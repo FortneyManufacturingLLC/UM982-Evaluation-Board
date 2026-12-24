@@ -1,4 +1,4 @@
-﻿<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <h1 align="center">UM982eb Evaluation Board</h1>
 
 <p align="center">
@@ -32,6 +32,21 @@
 
 The demo carrier has detailed copper, silkscreen, standoffs and headers. The evaluation board itself is a reference reconstruction; its components and BOM are not modified for cost.
 
+## Configuration identifiers
+
+Each board and carrier build has an identifier, shown in the configurator, used in download filenames, and silkscreened on the hardware.
+
+- **Board:** `UM982EB-{j6_pins}-PPS{pps_j2}{pps_j1}-DBG{dbg_ports}`
+  - `j6_pins`: `2x14`, `2x10CP` (2×10 centre pins), or `0PINS`
+  - `PPS`: first digit is PPS1 (J2), second is PPS2 (J1) — `PPS00`, `PPS10`, `PPS01`, or `PPS11`
+  - `dbg_ports`: `DBG0` or `DBG4`
+  - default, and silkscreened on the evaluation board: `UM982EB-2x14-PPS00-DBG0`
+- **Carrier footprint:** `UM982EB-CAR-{interface}-{outer}-{inner}-{medium}-DBG{debug_iface}`
+  - `interface`: `F2x14`, `F2x10` (female socket + 6.5 mm standoffs), or `H2x14`, `H2x10` (direct-solder holes + 2.5 mm standoffs)
+  - `outer`, `inner`, `medium` holes: `S` standoff, `H` NPTH hole, `N` no hole
+  - `debug_iface`: `DBGN` no holes, `DBGH` pass-through holes, `DBGF` female sockets
+  - default, and silkscreened on the carrier footprint: `UM982EB-CAR-F2x14-S-H-H-DBGN`
+
 ## Board
 
 | | |
@@ -49,11 +64,11 @@ Other renders are in `images/`; `reports/` contains the schematic PDF, netlist a
 
 | Footprint | Mounting |
 |---|---|
-| `UM982EB_Carrier_FemaleHeader` | **Default.** 6.5 mm LCSC SMT standoffs on 6.4 mm SMD pads + 4.3 mm 2×14 female socket for J6 |
-| `UM982EB_Carrier_DirectSolder` | 2.5 mm LCSC SMT standoffs + 28 plated through-holes for direct-soldering the J6 pins |
-| `UM982EB_Carrier_StandIn` | All 12 holes + outline/markers, no hardware (use your own standoffs) |
-| `UM982EB_Holes_Outer4` · `Inner4` · `Medium4` | Hole groups only (NPTH Ø3.4 / Ø2.5 / Ø2.0 mm) |
-| `UM982EB_Holes_All8` · `All12` | Combined hole sets |
+| `UM982EB-CAR-F2x14-S-H-H-DBGN` | **Default.** 6.5 mm LCSC SMT standoffs on 6.4 mm SMD pads + 4.3 mm 2×14 female socket for J6 |
+| `UM982EB-CAR-H2x14-S-H-H-DBGN` | 2.5 mm LCSC SMT standoffs + 28 plated through-holes for direct-soldering the J6 pins + 3.8 mm J5/J7 antenna clearance holes |
+| `UM982EB-CAR-STANDIN` | All 12 holes + outline/markers, no hardware (use your own standoffs) |
+| `UM982EB-CAR-HOLES-OUTER4` · `INNER4` · `MEDIUM4` | Hole groups only (NPTH Ø3.4 / Ø2.5 / Ø2.0 mm) |
+| `UM982EB-CAR-HOLES-ALL8` · `ALL12` | Combined hole sets |
 
 Carrier hardware uses cheap LCSC parts: 2×14/2×10 male headers (`C56596886` / `C56596882`), 4.3 mm female sockets (`C22436146` / `C22373861`) and SMT standoffs (`C5301796` 6.5 mm and `C49236535` 2.5 mm above board). The standoffs use a 1.53 mm locating peg in a 4.22 mm carrier hole. Full part notes are in `carrier-footprints/README.md`; component sourcing notes for the eval board are in `manufacturing/LCSC_SOURCING.md`.
 
@@ -66,6 +81,7 @@ Inner and medium hole positions are photo-measured. Verify hole sizes, heights a
 ## KiCad notes
 
 - Open **`kicad/um982eb.kicad_pro`** in KiCad 9. The schematic is a clean redraw; the exported netlist matches the design data.
+- The evaluation board carries its default configuration identifier `UM982EB-2x14-PPS00-DBG0` on the front silkscreen.
 - Standard footprints come from the KiCad library. `UM982_LGA48` is reconstructed from the module datasheet: 48 perimeter pads at 1.27 mm pitch plus 35 thermal pads. Check it against Unicore's recommended land pattern before fabricating.
 - Bottom-side placement follows the manual's bottom assembly drawing; most parts are within a few tenths of a millimetre, some ICs/test points closer to ±1 mm.
 - The bottom exposed-copper pad, via grid, fiducials, bare-copper pads and medium holes are in `um982eb:UM982EB_BoardFeatures`.

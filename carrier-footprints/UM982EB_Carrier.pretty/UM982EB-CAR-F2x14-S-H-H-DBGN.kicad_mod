@@ -1,13 +1,13 @@
-(footprint "UM982EB_Carrier_FemaleHeader"
+(footprint "UM982EB-CAR-F2x14-S-H-H-DBGN"
   (version 20241229)
   (generator "um982eb_gen")
   (generator_version "9.0")
   (layer "F.Cu")
-  (descr "UM982eb carrier mount (default): eval-board outline, all 12 holes (outer X1-X4 as 6.4 mm SMD standoff pads + 4.22 mm NPTH locating holes), 4x LCSC C5301796 SMTSOM365BTR SMT threaded standoffs (M3x5.56xL6.5+1.53: 6.5 mm above board, 1.53 mm locating peg into carrier), LCSC C22436146 HC-PM200-4.3H-2x14PZ 2x14 2.0 mm female socket for J6 (4.3H). Stack: 4.3 mm socket + 2.0 mm male header insulation = 6.3 mm. Origin = eval-board centre. Copy carrier-footprints/3d into your project 3d/ folder for the standoff 3D models.")
+  (descr "UM982eb carrier mount (default): eval-board outline, all 12 holes (outer X1-X4 as 6.4 mm SMD standoff pads + 4.22 mm NPTH locating holes), 4x LCSC C5301796 SMTSOM365BTR SMT threaded standoffs (M3x5.56xL6.5+1.53: 6.5 mm above board, 1.53 mm locating peg into carrier), LCSC C22436146 HC-PM200-4.3H-2x14PZ 2x14 2.0 mm female socket for J6 (4.3H). Stack: 4.3 mm socket + 2.0 mm male header insulation = 6.3 mm. Identifier UM982EB-CAR-F2x14-S-H-H-DBGN. Origin = eval-board centre. Copy carrier-footprints/3d into your project 3d/ folder for the standoff 3D models.")
   (tags "UM982eb carrier mounting footprint female header standoff")
   (attr exclude_from_pos_files exclude_from_bom)
   (property "Reference" "REF**" (at 0 -25.235 0) (unlocked yes) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
-  (property "Value" "UM982EB_Carrier_FemaleHeader" (at 0 25.235 0) (unlocked yes) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+  (property "Value" "UM982EB-CAR-F2x14-S-H-H-DBGN" (at 0 25.235 0) (unlocked yes) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
   (fp_line (start -33 -22.735) (end 33 -22.735) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "25aa4981-babe-4818-b434-10e9b3097918"))
   (fp_arc (start 33 -22.735) (mid 34.796 -21.991) (end 35.54 -20.195) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "093b6215-8d82-4015-8c13-1dd111620938"))
   (fp_line (start 35.54 -20.195) (end 35.54 20.195) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "3f238bf9-e678-4e1c-9861-4ff5021618fd"))
@@ -129,6 +129,7 @@
   (fp_line (start 34.52 14.025) (end 30.4 14.025) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "b68a0fe9-3283-42cf-a202-cd5f98172a8f"))
   (fp_line (start 30.4 14.025) (end 30.4 -14.095) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "b83ad631-325f-48ec-9c84-a7276c4c173e"))
   (fp_text user "J6 FEMALE 2x14 P2.0" (at 32.46 -0.035 0) (layer "F.Fab") (effects (font (size 0.65 0.65) (thickness 0.1))))
+  (fp_text user "UM982EB-CAR-F2x14-S-H-H-DBGN" (at 0 20.55 0) (layer "F.SilkS") (effects (font (size 0.85 0.85) (thickness 0.14))))
   (model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.00mm.3dshapes/PinSocket_2x14_P2.00mm_Vertical.step"
     (offset (xyz 33.46 13.035 0))
     (scale (xyz 1 1 0.767857))

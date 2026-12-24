@@ -100,7 +100,7 @@ def make_demo_project(tmp: Path, mode: str, mounted: bool):
             raise RuntimeError("cannot load footprint " + name)
         return fp
 
-    fpname = "UM982EB_Carrier_FemaleHeader" if mode == "female" else "UM982EB_Carrier_DirectSolder"
+    fpname = "UM982EB-CAR-F2x14-S-H-H-DBGN" if mode == "female" else "UM982EB-CAR-H2x14-S-H-H-DBGN"
     fp = load_fp(CARRIER_PRETTY, fpname)
     board.Add(fp)
     fp.SetPosition(mm(48.0, 33.0))
@@ -119,11 +119,13 @@ def make_demo_project(tmp: Path, mode: str, mounted: bool):
         t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
         board.Add(t)
 
-    text("UM982EB CARRIER EXAMPLE", 48.0, 4.6, size=1.9, thick=0.28)
     if mode == "female":
+        ident = "UM982EB-CAR-F2x14-S-H-H-DBGN"
         sub = "71.08 x 45.47 mm  |  LCSC C5301796 SMT standoffs + C22436146 2x14 female"
     else:
-        sub = "71.08 x 45.47 mm  |  LCSC C49236535 SMT standoffs + direct-solder J6 holes"
+        ident = "UM982EB-CAR-H2x14-S-H-H-DBGN"
+        sub = "71.08 x 45.47 mm  |  LCSC C49236535 SMT standoffs + direct-solder J6 + J5/J7 antenna holes"
+    text(ident, 48.0, 4.6, size=1.5, thick=0.25)
     text(sub, 48.0, 62.5, size=1.05, thick=0.16)
     if mounted:
         em = load_fp(lib, "EvalModel"); board.Add(em); em.SetPosition(mm(48.0, 33.0))

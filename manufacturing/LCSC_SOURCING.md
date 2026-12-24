@@ -80,7 +80,7 @@ The carrier footprints/configurator now use these cheap LCSC parts:
 
 Four SMT standoffs cost **~$0.25–0.50 per carrier** (`C5301796` female-header option or `C49236535` direct-solder option). They are YIYUAN `SMTSOM` clones of PEM SMTSO SMT threaded standoffs: 5.56 mm body diameter, **L = height above board**, and **+1.53 mm = locating peg on the underside that goes into the carrier board** (4.22 mm hole, 6.4 mm solder pad). Female socket stack: 4.3 mm socket + 2.0 mm male header insulation = 6.3 mm, so the 6.5 mm `SMTSOM365BTR` is the right height (~0.2 mm clearance). Direct-solder uses `SMTSOM325BTR` at 2.5 mm above board.
 
-The carrier footprints now use **6.4 mm SMD pads** (F.Cu/F.Mask/F.Paste) plus **4.22 mm NPTH locating holes** for standoffs instead of plated Ø3.4 mm through-holes, and the 3D models are `carrier-footprints/3d/smt_standoff_smtsom365btr.step` and `smt_standoff_smtsom325btr.step`. The earlier custom solder-in standoff models were removed.
+The carrier footprints now use **6.4 mm SMD pads** (F.Cu/F.Mask/F.Paste) plus **4.22 mm NPTH locating holes** for standoffs instead of plated Ø3.4 mm through-holes, and the 3D models are `carrier-footprints/3d/smt_standoff_smtsom365btr.step` and `smt_standoff_smtsom325btr.step`. The earlier custom solder-in standoff models were removed. Direct-solder footprints (static `UM982EB-CAR-H2x14-S-H-H-DBGN` and configurator `H2x14`/`H2x10` options) also include two 3.8 mm NPTH pass-through holes for the underside J5/J7 antenna connectors.
 
 ## Source gaps / warnings
 

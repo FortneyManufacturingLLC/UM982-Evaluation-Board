@@ -1,4 +1,4 @@
-(footprint "UM982EB_Holes_All8"
+(footprint "UM982EB-CAR-HOLES-ALL8"
   (version 20241229)
   (generator "um982eb_gen")
   (generator_version "9.0")
@@ -7,7 +7,7 @@
   (tags "UM982eb carrier mounting holes")
   (attr exclude_from_pos_files exclude_from_bom)
   (property "Reference" "REF**" (at 0 -25.235 0) (unlocked yes) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
-  (property "Value" "UM982EB_Holes_All8" (at 0 25.235 0) (unlocked yes) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (property "Value" "UM982EB-CAR-HOLES-ALL8" (at 0 25.235 0) (unlocked yes) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   (fp_line (start -33 -22.735) (end 33 -22.735) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "0e522bf9-a139-4e4f-9668-dd5cd385ebce"))
   (fp_arc (start 33 -22.735) (mid 34.796 -21.991) (end 35.54 -20.195) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "3b26acda-9f32-405b-87f3-bf1e97b50304"))
   (fp_line (start 35.54 -20.195) (end 35.54 20.195) (stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "556af652-9214-402b-964a-03873321613b"))
@@ -65,4 +65,5 @@
   (pad "" np_thru_hole circle (at 20.5 18.065) (size 2.5 2.5) (drill 2.5) (layers "*.Cu" "*.Mask") (uuid "aca470a7-27c2-43e6-b4a7-efc488f894d9"))
   (fp_text user "X8" (at 20.5 15.915 0) (layer "F.SilkS") (effects (font (size 0.75 0.75) (thickness 0.12))))
   (fp_text user "X8 56.04,40.80 d2.5" (at 20.5 20.215 0) (layer "F.Fab") (effects (font (size 0.55 0.55) (thickness 0.1))))
+  (fp_text user "UM982EB-CAR-HOLES-ALL8" (at 0 20.55 0) (layer "F.SilkS") (effects (font (size 0.85 0.85) (thickness 0.14))))
 )

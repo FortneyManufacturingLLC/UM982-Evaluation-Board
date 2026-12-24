@@ -614,6 +614,21 @@ OUTLINE = [
 ]
 
 
+CARRIER_INTERFACE_CODE = {
+    "female_2x14": "F2x14", "female_2x10": "F2x10",
+    "holes_2x14": "H2x14", "holes_2x10": "H2x10",
+}
+HOLE_MODE_CODE = {"no": "N", "hole": "H", "standoff": "S"}
+DEBUG_IFACE_CODE = {"none": "N", "hole": "H", "standoff": "F"}
+
+
+def carrier_config_id(interface: str, outer_mode: str, inner_mode: str, medium_mode: str,
+                      debug_iface: str) -> str:
+    """Configuration identifier matching the viewer manifest template."""
+    return (f"UM982EB-CAR-{CARRIER_INTERFACE_CODE[interface]}-{HOLE_MODE_CODE[outer_mode]}-"
+            f"{HOLE_MODE_CODE[inner_mode]}-{HOLE_MODE_CODE[medium_mode]}-DBG{DEBUG_IFACE_CODE[debug_iface]}")
+
+
 def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode: str,
                    debug_iface: str) -> tuple[str, list[str]]:
     is_female = interface.startswith("female")
@@ -624,19 +639,19 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
     female_part = LCSC_FEMALE_2X14 if pins == 14 else LCSC_FEMALE_2X10
     male_part = LCSC_MALE_2X14 if pins == 14 else LCSC_MALE_2X10
     low_lift = not is_female
-    fname = f"UM982EB_Carrier_{interface}_{outer_mode}_{inner_mode}_{medium_mode}_{debug_iface}"
+    fname = carrier_config_id(interface, outer_mode, inner_mode, medium_mode, debug_iface)
     lines = [
         f'(footprint "{fname}"',
         '  (version 20240108)',
         '  (generator "um982eb_carrier_gen")',
         '  (generator_version "1.0")',
         '  (layer "F.Cu")',
-        (f'  (descr "UM982eb carrier mount: {interface}; holes outer={outer_mode}, inner={inner_mode}, '
+        (f'  (descr "UM982eb carrier mount: {fname}; {interface}; holes outer={outer_mode}, inner={inner_mode}, '
          f'medium={medium_mode}; debug={debug_iface}; '
          + ('direct-solder 2.5 mm lift with SMT standoffs ' + standoff_desc + ', J3-J9 pass-through/debug option and automatic J5/J7 antenna clearance holes'
             if low_lift
             else 'female-header 6.5 mm lift with LCSC 4.3H socket ' + female_part + ' (verify engagement), SMT standoffs ' + standoff_desc + ' and J3-J9 debug sockets')
-         + '; eval-board outline 71.08 x 45.47 mm. Origin = eval-board centre. Copy carrier-footprints/3d into your project 3d/ folder.")'),
+         + '; identifier is silk-screened on F.SilkS; eval-board outline 71.08 x 45.47 mm. Origin = eval-board centre. Copy carrier-footprints/3d into your project 3d/ folder.")'),
         '  (tags "UM982eb carrier mounting footprint configured")',
         '  (attr exclude_from_pos_files exclude_from_bom)',
         f'  (property "Reference" "REF**" (at 0 -25.235 0) (layer "F.Fab") (hide yes) (uuid "{uid(fname + "ref")}") (effects (font (size 1 1) (thickness 0.15))))',
@@ -655,6 +670,7 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
         fp_text(f"J6 {interface} P2.0 / DBG {debug_iface}", 32.46, -0.035, "F.Fab", 0.55, 0.09, key + "t3"),
         fp_text(f"LCSC J6: {(female_part if is_female else male_part)}", 32.46, 1.3, "F.Fab", 0.42, 0.07, key + "t4"),
         fp_text(f"LCSC standoff: {standoff_desc}", 32.46, 2.4, "F.Fab", 0.42, 0.07, key + "t5"),
+        fp_text(fname, 0, 20.55, "F.SilkS", 0.85, 0.14, key + "id"),
     ]
     # Mounting-hole groups use footprint-local coordinates (origin = eval-board centre).
     hole_sets = [("outer", outer, outer_mode, 3.4), ("inner", inner, inner_mode, 2.5),
