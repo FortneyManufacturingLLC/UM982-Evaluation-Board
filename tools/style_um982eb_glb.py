@@ -179,18 +179,16 @@ def main():
             if 3 in used or name == "U1" or name.startswith("=>"):
                 pass
             elif name in ("J5", "J6", "J7"):
-                # Preserve real KiCad connector material groups: black plastic,
-                # cream PTFE insulator and gold contacts.
-                for p in prims:
-                    oi = p.get("material")
-                    rgb = src_colors[oi] if isinstance(oi, int) and 0 <= oi < len(src_colors) else [0.8, 0.5, 0.2]
-                    mx, mn = max(rgb), min(rgb)
-                    if mx < 0.15:
-                        mat_name = "plastic_black"
-                    elif mn > 0.45 and (mx - mn) < 0.30:
-                        mat_name = "insulator"
+                # Deterministic material groups from the standard KiCad 3D
+                # connector models (independent of how many materials the
+                # platform's KiCad GLB exporter emits):
+                #   J5/J7 MMCX: two PTFE base rings, rest gold-plated brass.
+                #   J6 2x14 header: 88 insulator primitives, 504 gold contacts.
+                for pi, p in enumerate(prims):
+                    if name == "J6":
+                        mat_name = "plastic_black" if pi < 88 else "gold"
                     else:
-                        mat_name = "gold"
+                        mat_name = "insulator" if pi in (3, 57) else "gold"
                     p["material"] = palette_index[mat_name]
                 assigned += 1
             else:
