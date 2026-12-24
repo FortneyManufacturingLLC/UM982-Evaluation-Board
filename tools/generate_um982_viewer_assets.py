@@ -33,17 +33,30 @@ ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
 MODELS.mkdir(exist_ok=True)
 
-# ---------------- colours (linear RGB)
-PCB_GREEN = (0.068, 0.188, 0.120)
-PCB_POUR = (0.086, 0.222, 0.143)
-PCB_TRACE = (0.138, 0.322, 0.208)
-PCB_EDGE = (0.042, 0.118, 0.075)
+# ---------------- colours (linear RGB, matched to KiCad's 3D renderer)
+# Dark green solder mask, dark substrate edge, white silk, ENIG gold pads,
+# black connector plastic, tinned metal.  Carrier board meshes use only these
+# flat PBR materials instead of the old decorative copper artwork.
+PCB_GREEN = (0.0215, 0.0750, 0.0470)
+PCB_POUR = PCB_GREEN
+PCB_TRACE = PCB_GREEN
+PCB_EDGE = (0.0100, 0.0350, 0.0220)
 SILK = (0.86, 0.87, 0.84)
-GOLD = (0.80, 0.59, 0.21)
-SILVER = (0.62, 0.64, 0.66)
+GOLD = (0.42, 0.31, 0.012)
+SILVER = (0.42, 0.43, 0.42)
 SILVER_DARK = (0.33, 0.35, 0.37)
-DARK = (0.014, 0.015, 0.017)
-BLACK = (0.020, 0.022, 0.026)
+DARK = (0.004, 0.004, 0.004)
+BLACK = (0.020, 0.019, 0.019)
+
+MATERIAL_OVERRIDES = {
+    tuple(round(x, 4) for x in PCB_GREEN): (0.03, 0.78),
+    tuple(round(x, 4) for x in PCB_EDGE): (0.03, 0.78),
+    tuple(round(x, 4) for x in SILK): (0.02, 0.55),
+    tuple(round(x, 4) for x in GOLD): (0.80, 0.32),
+    tuple(round(x, 4) for x in SILVER): (0.60, 0.36),
+    tuple(round(x, 4) for x in DARK): (0.05, 0.55),
+    tuple(round(x, 4) for x in BLACK): (0.0, 0.56),
+}
 
 # LCSC carrier hardware (cheap sourced parts; eval board itself is reference-only)
 LCSC_MALE_2X14 = "C56596886 YXY-PZ2.0-2X14PIN-DIP"
@@ -189,12 +202,15 @@ class Scene:
             if key in mat_index:
                 return mat_index[key]
             r, g, b = rgb
-            if r > 0.55 and g > 0.36 and b < 0.36:
-                metal, rough = 0.82, 0.34          # ENIG gold
-            elif b > r + 0.015 and r > 0.45:
-                metal, rough = 0.55, 0.42          # silver / solder metal
+            if key in MATERIAL_OVERRIDES:
+                metal, rough = MATERIAL_OVERRIDES[key]
             else:
-                metal, rough = 0.03, 0.72          # solder mask / silk / plastic
+                if r > 0.55 and g > 0.36 and b < 0.36:
+                    metal, rough = 0.82, 0.34          # ENIG gold
+                elif b > r + 0.015 and r > 0.45:
+                    metal, rough = 0.55, 0.42          # silver / solder metal
+                else:
+                    metal, rough = 0.03, 0.72          # solder mask / silk / plastic
             mats.append({"name": f"mat_{len(mats)}", "pbrMetallicRoughness": {
                 "baseColorFactor": [float(r), float(g), float(b), 1.0],
                 "metallicFactor": metal, "roughnessFactor": rough}})
@@ -316,15 +332,111 @@ def draw_via(scene, node, x, z, top=True):
         scene.cylinder(node, DARK, x, z, -1.617, -1.614, 0.23, sides=12)
 
 
-# ============================================================ detailed carrier PCB
+# ============================================================ KiCad carrier board layers
+GLYPHS = json.loads((MODELS / "carrier_silk_strokes.json").read_text(encoding="utf-8"))["glyphs"]
+CARRIER_MOUNT_HOLE_DRILL = 3.2
+CARRIER_MOUNT_HOLE_RING = 2.1
+SILK_TOP_Y = 0.035
+PAD_TOP_Y = 0.012
+PAD_BOTTOM_Y = -1.612
+CARRIER_BOTTOM_Y = -1.6
+BOARD_CUTOUT_R = STANDOFF_HOLE / 2.0
+# Inner X5-X8 and medium X9-X12 hole centres are only ~4.0 mm apart.  Shared
+# substrate cut-outs are therefore capped for the medium group so both can be
+# opened simultaneously without overlapping holes; the standoff body hides the
+# slightly smaller locating hole in standoff mode.
+CUTOUT_R = {"outer": BOARD_CUTOUT_R, "inner": BOARD_CUTOUT_R, "medium": 1.80}
+DRILL_CUTOUT_R = 0.5
+
+
+def physical_to_viewer(x_mm, z_mm):
+    """Convert 96 x 66 mm demo carrier coordinates to the viewer/eval frame."""
+    return (x_mm + BOARD_X0, z_mm + BOARD_Z0)
+
+
+CARRIER_MOUNT_HOLES = [physical_to_viewer(x, z) for x, z in ((6.0, 6.0), (90.0, 6.0), (6.0, 60.0), (90.0, 60.0))]
+
+
+def draw_kicad_text(scene, node, rgb, text, cx, cz, size, thick, y, hint=(0, 1, 0)):
+    """Draw a centred KiCad stroke-font label from the exported glyph map."""
+    glyphs = GLYPHS
+    total = sum(glyphs.get(ch, glyphs[" "])["advance"] for ch in text) * size
+    cursor = -total / 2.0
+    width = max(0.08, thick)
+    for ch in text:
+        g = glyphs.get(ch) or glyphs[" "]
+        for x1, y1, x2, y2 in g["segs"]:
+            a = (cx + cursor + x1 * size, cz + y1 * size)
+            b = (cx + cursor + x2 * size, cz + y2 * size)
+            scene.ribbon(node, rgb, a, b, width, y, hint, extend=width * 0.35)
+        cursor += g["advance"] * size
+
+
+def add_ring_face(scene, node, rgb, cx, cz, rin, rout, y, hint=(0, 1, 0), sides=24):
+    """Flat annulus in the x/z plane, facing +Y or -Y."""
+    def pt(r, a):
+        return (cx + r * math.cos(a), cz + r * math.sin(a))
+    for i in range(sides):
+        a0 = 2.0 * math.pi * i / sides
+        a1 = 2.0 * math.pi * (i + 1) / sides
+        i0 = pt(rin, a0); i1 = pt(rin, a1)
+        o0 = pt(rout, a0); o1 = pt(rout, a1)
+        scene.tri(node, rgb, (i0[0], y, i0[1]), (o0[0], y, o0[1]), (o1[0], y, o1[1]), hint)
+        scene.tri(node, rgb, (i0[0], y, i0[1]), (o1[0], y, o1[1]), (i1[0], y, i1[1]), hint)
+
+
+def add_hole_wall(scene, node, rgb, cx, cz, r, y0, y1, sides=24):
+    """Cylindrical wall facing inward toward the hole axis."""
+    for i in range(sides):
+        a0 = 2.0 * math.pi * i / sides
+        a1 = 2.0 * math.pi * (i + 1) / sides
+        x0, z0 = cx + r * math.cos(a0), cz + r * math.sin(a0)
+        x1, z1 = cx + r * math.cos(a1), cz + r * math.sin(a1)
+        am = (a0 + a1) / 2.0
+        hint = (-math.cos(am), 0.0, -math.sin(am))
+        scene.quad(node, rgb, (x0, y0, z0), (x1, y0, z1), (x1, y1, z1), (x0, y1, z0), hint)
+
+
+def add_rect_ring_face(scene, node, rgb, cx, cz, half, rin, y, hint=(0, 1, 0)):
+    """Square SMD pad with a circular hole cut out (KiCad rect pin-1 pad)."""
+    from shapely.geometry import Point, Polygon
+    from shapely import constrained_delaunay_triangles
+    outer = [(cx - half, cz - half), (cx + half, cz - half), (cx + half, cz + half), (cx - half, cz + half)]
+    poly = Polygon(outer).difference(Point(cx, cz).buffer(rin, quad_segs=8))
+    for tri in constrained_delaunay_triangles(poly).geoms:
+        coords = list(tri.exterior.coords)
+        if len(coords) >= 4 and tri.area > 1e-9:
+            a, b, c = coords[0], coords[1], coords[2]
+            scene.tri(node, rgb, (a[0], y, a[1]), (b[0], y, b[1]), (c[0], y, c[1]), hint)
+
+
+def add_plug_disc(scene, node, cx, cz, r):
+    scene.disc(node, PCB_GREEN, cx, cz, r, 0.004, (0, 1, 0), sides=24)
+    scene.disc(node, PCB_GREEN, cx, cz, r, CARRIER_BOTTOM_Y - 0.004, (0, -1, 0), sides=24)
+
+
+def add_plug_ring(scene, node, cx, cz, rin, rout):
+    add_ring_face(scene, node, PCB_GREEN, cx, cz, rin, rout, 0.005, (0, 1, 0), 24)
+    add_ring_face(scene, node, PCB_GREEN, cx, cz, rin, rout, CARRIER_BOTTOM_Y - 0.005, (0, -1, 0), 24)
+    add_hole_wall(scene, node, PCB_EDGE, cx, cz, rin, CARRIER_BOTTOM_Y, 0.005, 24)
+
+
+def add_pth_pad(scene, node, cx, cz, pad_r, hole_r=DRILL_CUTOUT_R, rect=False):
+    barrel_r = max(0.12, hole_r - 0.008)
+    if rect:
+        add_rect_ring_face(scene, node, GOLD, cx, cz, pad_r, barrel_r, PAD_TOP_Y, (0, 1, 0))
+        add_rect_ring_face(scene, node, GOLD, cx, cz, pad_r, barrel_r, PAD_BOTTOM_Y, (0, -1, 0))
+    else:
+        add_ring_face(scene, node, GOLD, cx, cz, barrel_r, pad_r, PAD_TOP_Y, (0, 1, 0), 20)
+        add_ring_face(scene, node, GOLD, cx, cz, barrel_r, pad_r, PAD_BOTTOM_Y, (0, -1, 0), 20)
+    add_hole_wall(scene, node, GOLD, cx, cz, barrel_r, PAD_BOTTOM_Y, PAD_TOP_Y, 20)
+
+
+# ============================================================ KiCad demo carrier board
 def build_carrier_board():
     s = Scene()
     board = "carrier_pcb"
 
-    # Real drill cutouts in the carrier substrate for the 12 mounting holes and
-    # the two J5/J7 antenna pass-through holes.  The hole/pour faces are
-    # triangulated with those cutouts; hole modes show the actual through-hole,
-    # while no-hole/standoff/SMT modes overlay a matching green plug.
     def circle_pts(cx, cz, r, sides=20):
         return [(cx + r * math.cos(2 * math.pi * i / sides),
                  cz + r * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
@@ -342,186 +454,107 @@ def build_carrier_board():
         return out
 
     outline = rounded_rect_pts(BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1, 4.0, n=10)
+
+    # Shared substrate has real cut-outs for every hole the configurator can
+    # expose.  Mode-specific green plugs and smaller drill rings are overlaid in
+    # um982_carrier.glb; active holes show the actual substrate cut-out.
     cutout_defs = []
     for g in ("outer", "inner", "medium"):
-        gpts, gdrill = holes[g]
-        for (hx, hz) in gpts:
-            cutout_defs.append((hx, hz, gdrill / 2.0))
-    for (hx, hz) in (J5_POS, J7_POS):
-        cutout_defs.append((hx, hz, ANTENNA_HOLE_DRILL / 2.0))
-    cutout_circles = [circle_pts(hx, hz, r, 20) for hx, hz, r in cutout_defs]
+        for hx, hz in holes[g][0]:
+            cutout_defs.append((hx, hz, CUTOUT_R[g], 20))
+    for hx, hz in CARRIER_MOUNT_HOLES:
+        cutout_defs.append((hx, hz, CARRIER_MOUNT_HOLE_DRILL / 2.0, 20))
+    for hx, hz in (J5_POS, J7_POS):
+        cutout_defs.append((hx, hz, ANTENNA_HOLE_DRILL / 2.0, 20))
+    for x in J6_X:
+        for z in J6_Z:
+            cutout_defs.append((x, z, DRILL_CUTOUT_R, 16))
+    for dx, dz in DEBUG_PADS:
+        cutout_defs.append((dx, dz, DRILL_CUTOUT_R, 16))
+    cutout_circles = [circle_pts(hx, hz, r, n) for hx, hz, r, n in cutout_defs]
 
-    for y, hint in ((0.0, (0, 1, 0)), (-1.6, (0, -1, 0))):
+    # Plain solder-mask top and bottom faces (no invented copper pour/traces).
+    for y, hint in ((0.0, (0, 1, 0)), (CARRIER_BOTTOM_Y, (0, -1, 0))):
         for (a, b, c) in triangulate_with_holes(outline, cutout_circles):
             s.tri(board, PCB_GREEN, (a[0], y, a[1]), (b[0], y, b[1]), (c[0], y, c[1]), hint)
-    # Outer board edge walls.
+
+    # Dark substrate side walls (outer edge and every through-hole).
     ocx = sum(p[0] for p in outline) / len(outline)
     ocz = sum(p[1] for p in outline) / len(outline)
     for i in range(len(outline)):
         p0 = outline[i]; p1 = outline[(i + 1) % len(outline)]
-        s.quad(board, PCB_EDGE, (p0[0], -1.6, p0[1]), (p1[0], -1.6, p1[1]),
+        s.quad(board, PCB_EDGE, (p0[0], CARRIER_BOTTOM_Y, p0[1]), (p1[0], CARRIER_BOTTOM_Y, p1[1]),
                (p1[0], 0.0, p1[1]), (p0[0], 0.0, p0[1]),
                (p0[0] + p1[0] - 2 * ocx, 0, p0[1] + p1[1] - 2 * ocz))
-    # Through-hole side walls.
-    for (hx, hz, r), circ in zip(cutout_defs, cutout_circles):
-        for i in range(len(circ)):
-            p0 = circ[i]; p1 = circ[(i + 1) % len(circ)]
-            s.quad(board, PCB_EDGE, (p0[0], -1.6, p0[1]), (p1[0], -1.6, p1[1]),
+    for (hx, hz, r, n), circ in zip(cutout_defs, cutout_circles):
+        for i in range(n):
+            p0 = circ[i]; p1 = circ[(i + 1) % n]
+            s.quad(board, PCB_EDGE, (p0[0], CARRIER_BOTTOM_Y, p0[1]), (p1[0], CARRIER_BOTTOM_Y, p1[1]),
                    (p1[0], 0.0, p1[1]), (p0[0], 0.0, p0[1]),
                    (hx - (p0[0] + p1[0]) / 2, 0, hz - (p0[1] + p1[1]) / 2))
 
-    # Ground pours on F.Cu and B.Cu (inset from the edge, with same cutouts).
-    pour = rounded_rect_pts(BOARD_X0 + 0.9, BOARD_X1 - 0.9, BOARD_Z0 + 0.9, BOARD_Z1 - 0.9, 3.3, n=10)
-    pour_tris = triangulate_with_holes(pour, cutout_circles)
-    for y, hint in ((0.003, (0, 1, 0)), (-1.603, (0, -1, 0))):
-        for (a, b, c) in pour_tris:
-            s.tri(board, PCB_POUR, (a[0], y, a[1]), (b[0], y, b[1]), (c[0], y, c[1]), hint)
-
-    # Perimeter guard/bus traces (three concentric rounded tracks) on both sides.
-    for y, hint in ((0.006, (0, 1, 0)), (-1.606, (0, -1, 0))):
-        for k, inset in enumerate((1.35, 1.85, 2.35)):
-            pts = rounded_rect_pts(BOARD_X0 + inset, BOARD_X1 - inset, BOARD_Z0 + inset, BOARD_Z1 - inset,
-                                   3.65, n=8)
-            for i in range(len(pts)):
-                s.ribbon(board, PCB_TRACE, pts[i], pts[(i + 1) % len(pts)], 0.20, y + k * 0.0008, hint, extend=0.08)
-
-    # Internal bus network under the evaluation board and in the side margins.
-    internal = []
-    # horizontal buses in the centre (visible when the eval board is hidden)
-    for k in range(4):
-        internal.append([(12.5, 13.2 + 1.0 * k), (52.5, 13.2 + 1.0 * k)])
-        internal.append([(12.5, 29.4 + 1.0 * k), (52.5, 29.4 + 1.0 * k)])
-    # vertical buses linking the centre to the top/bottom margins
-    for k in range(3):
-        x = 29.2 + 1.0 * k
-        internal.append([(x, 1.0), (x, 11.2)])
-        internal.append([(x, 31.4), (x, 44.0)])
-    # right-side vertical bus between J6 and the right silk legend
-    for k in range(4):
-        x = 72.15 + 0.55 * k
-        internal.append([(x, 7.4), (x, 38.8)])
-        internal.append([(x, 40.0), (x, 44.0)])
-    # left-side vertical bus between the left silk legend and the eval outline
-    for k in range(3):
-        x = -2.55 + 0.55 * k
-        internal.append([(x, 5.0), (x, 11.0)])
-        internal.append([(x, 33.0), (x, 41.0)])
-    # J6 fanout traces to right-margin test vias (top and bottom rows)
-    for k in range(7):
-        z = J6_Z[1 + 2 * k] - 1.0
-        internal.append([(69.0, z), (70.9, z), (72.15, z - 1.25), (72.15, z - 1.25)])
-    for k in range(6):
-        z = J6_Z[2 + 2 * k]
-        internal.append([(67.0, z), (69.8, z + 0.6), (72.70, z + 0.6), (72.70, z + 2.2)])
-    for y, hint in ((0.006, (0, 1, 0)), (-1.606, (0, -1, 0))):
-        for pts in internal:
-            draw_trace(s, board, pts, 0.24, y, hint)
-
-    # Via positions at bus endpoints and along the internal buses.
-    via_pts = set()
-    for pts in internal:
-        via_pts.add((round(pts[0][0], 3), round(pts[0][1], 3)))
-        via_pts.add((round(pts[-1][0], 3), round(pts[-1][1], 3)))
-        for p in pts[1:-1]:
-            via_pts.add((round(p[0], 3), round(p[1], 3)))
-    for k in range(4):
-        for x in (12.5, 52.5):
-            via_pts.add((x, round(13.2 + 1.0 * k, 3)))
-            via_pts.add((x, round(29.4 + 1.0 * k, 3)))
-    for (vx, vz) in sorted(via_pts):
-        if len([1 for _ in ()]) or True:
-            draw_via(s, board, vx, vz, True)
-            draw_via(s, board, vx, vz, False)
-
-    # Exposed copper test pads on both sides in the margins.
-    test_pads = [(-10.4 + 0.0, z) for z in (7.0, 12.0, 17.0, 22.0, 27.0, 32.0, 37.0, 42.0)]
-    test_pads += [(10.0 + 8.0 * i, -4.9) for i in range(8)]
-    test_pads += [(10.0 + 8.0 * i, 51.2) for i in range(8)]
-    for (px, pz) in test_pads:
-        s.cylinder(board, GOLD, px, pz, 0.004, 0.014, 0.56, sides=18)
-        s.cylinder(board, DARK, px, pz, 0.014, 0.017, 0.24, sides=12)
-        s.cylinder(board, GOLD, px, pz, -1.614, -1.604, 0.56, sides=18)
-        s.cylinder(board, DARK, px, pz, -1.617, -1.614, 0.24, sides=12)
-
-    # Bare-copper fiducials (with silk rings).
-    for (fx, fz) in FIDUCIALS:
-        s.cylinder(board, GOLD, fx, fz, 0.004, 0.013, 0.82, sides=24)
-        s.cylinder(board, GOLD, fx, fz, -1.613, -1.604, 0.82, sides=24)
-        draw_ring(s, board, SILK, fx, fz, 1.30, 0.032, 0.14, (0, 1, 0), 28)
-        draw_ring(s, board, SILK, fx, fz, 1.30, -1.632, 0.14, (0, -1, 0), 28)
-
-    # Silkscreen: vector stroke-font text exported from KiCad.
-    strokes_path = MODELS / "carrier_silk_strokes.json"
-    strokes = json.loads(strokes_path.read_text(encoding="utf-8"))["strokes"]
-    for item in strokes:
-        is_bottom = item["layer"] == "B"
-        y = -1.632 if is_bottom else 0.032
-        hint = (0, -1, 0) if is_bottom else (0, 1, 0)
-        for x1, z1, x2, z2, width in item["segs"]:
-            s.ribbon(board, SILK, (x1, z1), (x2, z2), max(0.10, width), y, hint, extend=max(0.10, width) * 0.35)
-
-    # Silk border, separation lines, J6 outline, antenna clearance rings, fiducial marks.
-    for y, hint in ((0.031, (0, 1, 0)), (-1.631, (0, -1, 0))):
-        draw_rounded_outline(s, board, SILK, BOARD_X0 + 1.15, BOARD_X1 - 1.15,
-                             BOARD_Z0 + 1.15, BOARD_Z1 - 1.15, 2.95, 0.13, y, hint, n=8)
-        # J6 silkscreen outline
-        jx0, jx1, jz0, jz1 = 65.9, 70.55, 8.25, 37.15
-        for a, b in [((jx0, jz0), (jx1, jz0)), ((jx1, jz0), (jx1, jz1)),
-                     ((jx1, jz1), (jx0, jz1)), ((jx0, jz1), (jx0, jz0))]:
-            s.ribbon(board, SILK, a, b, 0.14, y, hint, extend=0.07)
-        # Pin-1 corner marker on J6
-        s.ribbon(board, SILK, (64.9, 8.1), (65.9, 8.1), 0.18, y, hint)
-        s.ribbon(board, SILK, (64.9, 8.1), (64.9, 9.1), 0.18, y, hint)
-        # Antenna connector clearance rings
-        draw_ring(s, board, SILK, J5_POS[0], J5_POS[1], 2.55, y, 0.14, hint, 32)
-        draw_ring(s, board, SILK, J7_POS[0], J7_POS[1], 2.55, y, 0.14, hint, 32)
-        # Debug-port breakout frames
-        for (dx, dz) in DEBUG_CONNECTORS:
-            for a, b in [((dx - 2.9, dz - 1.75), (dx + 2.9, dz - 1.75)),
-                         ((dx + 2.9, dz - 1.75), (dx + 2.9, dz + 1.75)),
-                         ((dx + 2.9, dz + 1.75), (dx - 2.9, dz + 1.75)),
-                         ((dx - 2.9, dz + 1.75), (dx - 2.9, dz - 1.75))]:
-                s.ribbon(board, SILK, a, b, 0.11, y, hint, extend=0.05)
-        # S/N line on bottom
-        if y < 0:
-            s.ribbon(board, SILK, (62.0, 52.2), (70.5, 52.2), 0.13, y, hint)
-            s.ribbon(board, SILK, (70.5, 50.2), (70.5, 52.2), 0.13, y, hint)
+    # Actual footprint F.SilkS geometry: evaluation-board outline, X1..X12
+    # hole markers and the demo board's four corner mounting-hole rings.
+    draw_rounded_outline(s, board, SILK, 0.0, 71.08, 0.0, 45.47, 2.54, 0.15, SILK_TOP_Y, (0, 1, 0), n=8)
+    for cx, cz in CARRIER_MOUNT_HOLES:
+        draw_ring(s, board, SILK, cx, cz, CARRIER_MOUNT_HOLE_RING, SILK_TOP_Y, 0.15, (0, 1, 0), 32)
+    label_specs = (("outer", 1, 3.65), ("inner", 5, 2.15), ("medium", 9, 1.90))
+    for gname, first_no, dz_off in label_specs:
+        for idx, (hx, hz) in enumerate(holes[gname][0]):
+            draw_kicad_text(s, board, SILK, f"X{first_no + idx}", hx, hz - dz_off,
+                            0.75, 0.12, SILK_TOP_Y + 0.005)
 
     s.write(MODELS / "um982_carrier_board.glb")
 
 
 build_carrier_board()
 
-# ============================================================ configurable carrier overlay
+# ============================================================ configurable carrier overlays
 scene = Scene()
 
-# Plugs that restore a solid board surface when a cutout option is not drilled.
+# Mounting hole modes X1-X12: full plug for no hole, drill-shrink ring for NPTH
+# hole, 6.4 mm ENIG SMD pad around the 4.22 mm locating hole for SMT standoffs.
 for group, (pts, drill) in holes.items():
+    cut_r = CUTOUT_R[group]
     for hx, hz in pts:
-        r = drill / 2.0 + 0.03
-        scene.disc(f"plugs_{group}", PCB_POUR, hx, hz, r, 0.0035, (0, 1, 0), sides=24)
-        scene.disc(f"plugs_{group}", PCB_POUR, hx, hz, r, -1.6035, (0, -1, 0), sides=24)
+        add_plug_disc(scene, f"plugs_{group}_no", hx, hz, cut_r + 0.035)
+        add_plug_ring(scene, f"plugs_{group}_hole", hx, hz, drill / 2.0, cut_r + 0.04)
+        add_ring_face(scene, f"pads_standoff_{group}", GOLD, hx, hz, cut_r - 0.004,
+                      STANDOFF_PAD / 2.0, PAD_TOP_Y, (0, 1, 0), 24)
 
-# J5/J7 antenna clearance cutouts exist only on direct-solder (low-lift)
-# carriers; female-header carriers plug them.
+# J5/J7 antenna clearance holes exist only on direct-solder carriers.
 for hx, hz in (J5_POS, J7_POS):
-    scene.disc("plugs_antenna", PCB_POUR, hx, hz, ANTENNA_HOLE_DRILL / 2.0 + 0.03, 0.0035, (0, 1, 0), sides=24)
-    scene.disc("plugs_antenna", PCB_POUR, hx, hz, ANTENNA_HOLE_DRILL / 2.0 + 0.03, -1.6035, (0, -1, 0), sides=24)
+    add_plug_disc(scene, "plugs_antenna", hx, hz, ANTENNA_HOLE_DRILL / 2.0 + 0.045)
 
-# J6 direct-solder plated holes
-for name, rows in (("iface_holes_2x14", list(range(14))), ("iface_holes_2x10", J6_ROWS_2X10)):
-    for r in rows:
-        z = J6_Z[r]
-        for x in J6_X:
-            scene.cylinder(name, GOLD, x, z, 0.006, 0.016, 0.90, sides=24)
-            scene.cylinder(name, DARK, x, z, 0.016, 0.019, 0.49, sides=20)
+# J6 plated pads.  Shared 1.0 mm substrate holes exist for all 28 positions;
+# the 2x10 variants plug the unused outer rows.
+J6_UNUSED_ROWS = [r for r in range(14) if r not in J6_ROWS_2X10]
+for x in J6_X:
+    for r in J6_UNUSED_ROWS:
+        add_plug_disc(scene, "plugs_j6_unused", x, J6_Z[r], DRILL_CUTOUT_R + 0.045)
 
-# Debug-port pass-through pads
+
+def add_j6_interface(node, rows, pad_diameter):
+    pad_r = pad_diameter / 2.0
+    for ri in rows:
+        z = J6_Z[ri]
+        for xi, x in enumerate((69.0, 67.0)):
+            first = (ri == rows[0] and xi == 0)
+            add_pth_pad(scene, node, x, z, pad_r, DRILL_CUTOUT_R, rect=first)
+
+
+add_j6_interface("pads_iface_holes_2x14", list(range(14)), 1.8)
+add_j6_interface("pads_iface_holes_2x10", J6_ROWS_2X10, 1.8)
+add_j6_interface("pads_iface_female_2x14", list(range(14)), 1.35)
+add_j6_interface("pads_iface_female_2x10", J6_ROWS_2X10, 1.35)
+
+# Debug pads: 1.0 mm PTH with 1.7 mm ENIG pads; plug holes when debug_iface=none.
 for dx, dz in DEBUG_PADS:
-    scene.cylinder("debug_holes", GOLD, dx, dz, 0.006, 0.016, 0.85, sides=22)
-    scene.cylinder("debug_holes", DARK, dx, dz, 0.016, 0.019, 0.44, sides=18)
+    add_plug_disc(scene, "plugs_debug", dx, dz, DRILL_CUTOUT_R + 0.045)
+    add_pth_pad(scene, "debug_pads", dx, dz, 0.85, DRILL_CUTOUT_R, rect=False)
 
-# Debug-port female standoff/socket blocks (one 1x02 socket per debug connector)
+# Debug-port female sockets (1x02, 2.54 mm).  Keep the compact carrier-side
+# socket bodies but colour them like the actual black-plastic KiCad sockets.
 for node, height in (("debug_female_low", 2.42), ("debug_female_high", 6.40)):
     for dx, dz in DEBUG_CONNECTORS:
         x0, x1 = dx - 2.72, dx + 2.72
@@ -531,7 +564,6 @@ for node, height in (("debug_female_low", 2.42), ("debug_female_high", 6.40)):
         for px in (dx - 1.27, dx + 1.27):
             scene.box(node, GOLD, px - 0.52, px + 0.52, height, height + 0.012, dz - 0.52, dz + 0.52)
             scene.cylinder(node, DARK, px, dz, height + 0.012, height + 0.018, 0.28, sides=14)
-        # side solder tails / pin stubs at the base
         for px in (dx - 1.27, dx + 1.27):
             scene.box(node, GOLD, px - 0.25, px + 0.25, -0.02, 0.02, dz - 0.25, dz + 0.25)
 
@@ -672,6 +704,11 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
         fp_text(f"LCSC standoff: {standoff_desc}", 32.46, 2.4, "F.Fab", 0.42, 0.07, key + "t5"),
         fp_text(fname, 0, 20.55, "F.SilkS", 0.85, 0.14, key + "id"),
     ]
+    # Same F.SilkS X1..X12 hole markers as the reference static footprints.
+    for gname, first_no, dz_off in (("outer", 1, 3.65), ("inner", 5, 2.15), ("medium", 9, 1.90)):
+        for idx, (hx, hz) in enumerate(holes[gname][0]):
+            lines.append(fp_text(f"X{first_no + idx}", lx(hx), lz(hz) - dz_off,
+                                 "F.SilkS", 0.75, 0.12, f"{key}-x{first_no + idx}"))
     # Mounting-hole groups use footprint-local coordinates (origin = eval-board centre).
     hole_sets = [("outer", outer, outer_mode, 3.4), ("inner", inner, inner_mode, 2.5),
                  ("medium", medium, medium_mode, 2.0)]
@@ -781,20 +818,32 @@ layers = [
           when=cwhen(interface=HOLES_LOW), translation=LOW),
     layer("carrier_pcb_high", "models/um982_carrier_board.glb", ["carrier_pcb"],
           when=cwhen(interface=HOLES_HIGH), translation=HIGH),
-    layer("iface_holes_2x14", "models/um982_carrier.glb", ["iface_holes_2x14"],
-          when=cwhen(interface=["holes_2x14"]), translation=LOW),
-    layer("iface_holes_2x10", "models/um982_carrier.glb", ["iface_holes_2x10"],
-          when=cwhen(interface=["holes_2x10"]), translation=LOW),
+    layer("iface_pads_holes_2x14", "models/um982_carrier.glb", ["pads_iface_holes_2x14"],
+          when=cwhen(interface="holes_2x14"), translation=LOW),
+    layer("iface_pads_holes_2x10", "models/um982_carrier.glb", ["pads_iface_holes_2x10"],
+          when=cwhen(interface="holes_2x10"), translation=LOW),
+    layer("iface_pads_female_2x14", "models/um982_carrier.glb", ["pads_iface_female_2x14"],
+          when=cwhen(interface="female_2x14"), translation=HIGH),
+    layer("iface_pads_female_2x10", "models/um982_carrier.glb", ["pads_iface_female_2x10"],
+          when=cwhen(interface="female_2x10"), translation=HIGH),
     layer("iface_female_2x14", "models/um982_carrier_hw.glb", ["J6F14"],
-          when=cwhen(interface=["female_2x14"]), translation=HIGH),
+          when=cwhen(interface="female_2x14"), translation=HIGH),
     layer("iface_female_2x10", "models/um982_carrier_hw.glb", ["J6F10"],
-          when=cwhen(interface=["female_2x10"]), translation=HIGH),
+          when=cwhen(interface="female_2x10"), translation=HIGH),
+    layer("plug_j6_unused_holes", "models/um982_carrier.glb", ["plugs_j6_unused"],
+          when=cwhen(interface="holes_2x10"), translation=LOW),
+    layer("plug_j6_unused_female", "models/um982_carrier.glb", ["plugs_j6_unused"],
+          when=cwhen(interface="female_2x10"), translation=HIGH),
     layer("antenna_plug_high", "models/um982_carrier.glb", ["plugs_antenna"],
           when=cwhen(interface=HOLES_HIGH), translation=HIGH),
-    layer("debug_holes_low", "models/um982_carrier.glb", ["debug_holes"],
-          when=cwhen(interface=HOLES_LOW, debug_iface="hole"), translation=LOW),
-    layer("debug_holes_high", "models/um982_carrier.glb", ["debug_holes"],
-          when=cwhen(interface=HOLES_HIGH, debug_iface="hole"), translation=HIGH),
+    layer("plug_debug_low", "models/um982_carrier.glb", ["plugs_debug"],
+          when=cwhen(interface=HOLES_LOW, debug_iface="none"), translation=LOW),
+    layer("plug_debug_high", "models/um982_carrier.glb", ["plugs_debug"],
+          when=cwhen(interface=HOLES_HIGH, debug_iface="none"), translation=HIGH),
+    layer("debug_pads_low", "models/um982_carrier.glb", ["debug_pads"],
+          when=cwhen(interface=HOLES_LOW, debug_iface=["hole", "standoff"]), translation=LOW),
+    layer("debug_pads_high", "models/um982_carrier.glb", ["debug_pads"],
+          when=cwhen(interface=HOLES_HIGH, debug_iface=["hole", "standoff"]), translation=HIGH),
     layer("debug_female_low", "models/um982_carrier.glb", ["debug_female_low"],
           when=cwhen(interface=HOLES_LOW, debug_iface="standoff"), translation=LOW),
     layer("debug_female_high", "models/um982_carrier.glb", ["debug_female_high"],
@@ -803,10 +852,18 @@ layers = [
 for g in ("outer", "inner", "medium"):
     prefix = HARDWARE_PREFIX[g]
     layers += [
-        layer(f"plug_{g}_low", "models/um982_carrier.glb", [f"plugs_{g}"],
-              when=cwhen(interface=HOLES_LOW, **{g: ["no", "standoff"]}), translation=LOW),
-        layer(f"plug_{g}_high", "models/um982_carrier.glb", [f"plugs_{g}"],
-              when=cwhen(interface=HOLES_HIGH, **{g: ["no", "standoff"]}), translation=HIGH),
+        layer(f"plug_{g}_no_low", "models/um982_carrier.glb", [f"plugs_{g}_no"],
+              when=cwhen(interface=HOLES_LOW, **{g: "no"}), translation=LOW),
+        layer(f"plug_{g}_no_high", "models/um982_carrier.glb", [f"plugs_{g}_no"],
+              when=cwhen(interface=HOLES_HIGH, **{g: "no"}), translation=HIGH),
+        layer(f"plug_{g}_hole_low", "models/um982_carrier.glb", [f"plugs_{g}_hole"],
+              when=cwhen(interface=HOLES_LOW, **{g: "hole"}), translation=LOW),
+        layer(f"plug_{g}_hole_high", "models/um982_carrier.glb", [f"plugs_{g}_hole"],
+              when=cwhen(interface=HOLES_HIGH, **{g: "hole"}), translation=HIGH),
+        layer(f"pad_{g}_standoff_low", "models/um982_carrier.glb", [f"pads_standoff_{g}"],
+              when=cwhen(interface=HOLES_LOW, **{g: "standoff"}), translation=LOW),
+        layer(f"pad_{g}_standoff_high", "models/um982_carrier.glb", [f"pads_standoff_{g}"],
+              when=cwhen(interface=HOLES_HIGH, **{g: "standoff"}), translation=HIGH),
         layer(f"standoff_{g}_low", "models/um982_carrier_hw.glb",
               [f"{prefix}25_{i}" for i in range(1, 5)],
               when=cwhen(interface=HOLES_LOW, **{g: "standoff"}), translation=LOW),
@@ -905,15 +962,23 @@ def build_inspector():
         "badge": "PTH", "fields": [{"label": "Count", "value": "74 plated signal/power holes"}],
         "description": "Inward-facing copper plating inside the evaluation-board through holes, visible from top and bottom.",
     }
-    entries["iface_holes_2x14"] = {
+    entries["pads_iface_holes_2x14"] = {
         "title": "J6 direct-solder holes", "subtitle": "2\u00d714 plated through-holes", "badge": "PTH",
         "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "2.5 mm SMT standoffs"}],
     }
-    entries["iface_holes_2x10"] = {
+    entries["pads_iface_holes_2x10"] = {
         "title": "J6 direct-solder holes", "subtitle": "2\u00d710 plated through-holes", "badge": "PTH",
         "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "2.5 mm SMT standoffs"}],
     }
-    entries["debug_holes"] = {
+    entries["pads_iface_female_2x14"] = {
+        "title": "J6 female socket pads", "subtitle": "2\u00d714 plated through-holes", "badge": "PTH",
+        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "6.5 mm SMT standoffs"}],
+    }
+    entries["pads_iface_female_2x10"] = {
+        "title": "J6 female socket pads", "subtitle": "2\u00d710 plated through-holes", "badge": "PTH",
+        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "6.5 mm SMT standoffs"}],
+    }
+    entries["debug_pads"] = {
         "title": "Debug pass-through holes", "subtitle": "J3/J4/J8/J9 clearance", "badge": "PTH",
         "description": "Plated holes under the optional evaluation-board debug headers for direct-solder carriers.",
     }

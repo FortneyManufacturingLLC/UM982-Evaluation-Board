@@ -100,24 +100,36 @@ def main():
     board_doc, board_bin = load_glb(MODELS / "um982eb.glb")
     surface_doc, surface_bin = load_glb(MODELS / "um982eb_surface.glb")
 
-    # Find board substrate node (the mesh with primitives using the board material).
-    board_node = None
-    for i, n in enumerate(board_doc["nodes"]):
+    # Find the evaluation-board substrate mesh by its overall board-sized
+    # outer surface, independent of material ordering.
+    board_mesh_idx = None
+    board_material = None
+    for n in board_doc["nodes"]:
         if "mesh" not in n:
             continue
-        if any(pr.get("material") == 3 for pr in board_doc["meshes"][n["mesh"]].get("primitives", [])):
-            board_node = i
+        for pr in board_doc["meshes"][n["mesh"]].get("primitives", []):
+            acc = board_doc["accessors"][pr["attributes"]["POSITION"]]
+            bv = board_doc["bufferViews"][acc["bufferView"]]
+            off = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            pos = np.frombuffer(board_bin, dtype=np.float32, count=acc["count"] * 3, offset=off).reshape(-1, 3) * 1000.0
+            dx = float(pos[:, 0].max() - pos[:, 0].min())
+            dz = float(pos[:, 2].max() - pos[:, 2].min())
+            if abs(dx - BOARD_W) < 0.02 and abs(dz - BOARD_H) < 0.02:
+                board_mesh_idx = n["mesh"]
+                board_material = pr.get("material")
+                break
+        if board_mesh_idx is not None:
             break
-    check(board_node is not None, "locate evaluation-board substrate node")
-    if board_node is None:
+    check(board_mesh_idx is not None, "locate evaluation-board substrate mesh")
+    if board_mesh_idx is None:
         return 1
 
     # 50-vertex ring primitives are the 78 component/mounting drill walls.
     hole_centers = []
     max_y = 0.0
     min_y = 1e9
-    for pr in board_doc["meshes"][board_doc["nodes"][board_node]["mesh"]]["primitives"]:
-        if pr.get("material") != 3:
+    for pr in board_doc["meshes"][board_mesh_idx]["primitives"]:
+        if board_material is not None and pr.get("material") != board_material:
             continue
         acc = board_doc["accessors"][pr["attributes"]["POSITION"]]
         bv = board_doc["bufferViews"][acc["bufferView"]]
@@ -126,10 +138,9 @@ def main():
         if len(pos) == 50:
             mn, mx = pos.min(0), pos.max(0)
             hole_centers.append(((mn[0] + mx[0]) / 2.0, (mn[2] + mx[2]) / 2.0, (mx[0] - mn[0]) / 2.0))
-        if len(pos) >= 100 or (abs((pos[:, 0].max() - pos[:, 0].min()) - BOARD_W) < 0.01):
-            max_y = max(max_y, float(pos[:, 1].max()))
-            min_y = min(min_y, float(pos[:, 1].min()))
-    hole_centers = np.array(hole_centers)
+        max_y = max(max_y, float(pos[:, 1].max()))
+        min_y = min(min_y, float(pos[:, 1].min()))
+    hole_centers = np.array(hole_centers).reshape(-1, 3)
     check(len(hole_centers) == 78, f"board GLB contains {len(hole_centers)} drill rings (expected 78)")
     board_top, board_bottom = max_y, min_y
     check(abs(board_top - 1.51) < 0.02 and abs(board_bottom) < 0.02,

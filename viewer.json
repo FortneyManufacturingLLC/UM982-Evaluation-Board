@@ -292,16 +292,14 @@
       "explode": 0.0
     },
     {
-      "id": "iface_holes_2x14",
+      "id": "iface_pads_holes_2x14",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "iface_holes_2x14"
+        "pads_iface_holes_2x14"
       ],
       "when": {
         "show_carrier": true,
-        "interface": [
-          "holes_2x14"
-        ]
+        "interface": "holes_2x14"
       },
       "translation": [
         0,
@@ -311,20 +309,52 @@
       "explode": 0.0
     },
     {
-      "id": "iface_holes_2x10",
+      "id": "iface_pads_holes_2x10",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "iface_holes_2x10"
+        "pads_iface_holes_2x10"
       ],
       "when": {
         "show_carrier": true,
-        "interface": [
-          "holes_2x10"
-        ]
+        "interface": "holes_2x10"
       },
       "translation": [
         0,
         -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "iface_pads_female_2x14",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "pads_iface_female_2x14"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": "female_2x14"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "iface_pads_female_2x10",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "pads_iface_female_2x10"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": "female_2x10"
+      },
+      "translation": [
+        0,
+        -0.0065,
         0
       ],
       "explode": 0.0
@@ -337,9 +367,7 @@
       ],
       "when": {
         "show_carrier": true,
-        "interface": [
-          "female_2x14"
-        ]
+        "interface": "female_2x14"
       },
       "translation": [
         0,
@@ -356,9 +384,41 @@
       ],
       "when": {
         "show_carrier": true,
-        "interface": [
-          "female_2x10"
-        ]
+        "interface": "female_2x10"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "plug_j6_unused_holes",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "plugs_j6_unused"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": "holes_2x10"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "plug_j6_unused_female",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "plugs_j6_unused"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": "female_2x10"
       },
       "translation": [
         0,
@@ -388,10 +448,10 @@
       "explode": 0.0
     },
     {
-      "id": "debug_holes_low",
+      "id": "plug_debug_low",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "debug_holes"
+        "plugs_debug"
       ],
       "when": {
         "show_carrier": true,
@@ -399,7 +459,7 @@
           "holes_2x14",
           "holes_2x10"
         ],
-        "debug_iface": "hole"
+        "debug_iface": "none"
       },
       "translation": [
         0,
@@ -409,10 +469,10 @@
       "explode": 0.0
     },
     {
-      "id": "debug_holes_high",
+      "id": "plug_debug_high",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "debug_holes"
+        "plugs_debug"
       ],
       "when": {
         "show_carrier": true,
@@ -420,7 +480,55 @@
           "female_2x14",
           "female_2x10"
         ],
-        "debug_iface": "hole"
+        "debug_iface": "none"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "debug_pads_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "debug_pads"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "debug_iface": [
+          "hole",
+          "standoff"
+        ]
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "debug_pads_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "debug_pads"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "debug_iface": [
+          "hole",
+          "standoff"
+        ]
       },
       "translation": [
         0,
@@ -472,10 +580,10 @@
       "explode": 0.0
     },
     {
-      "id": "plug_outer_low",
+      "id": "plug_outer_no_low",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "plugs_outer"
+        "plugs_outer_no"
       ],
       "when": {
         "show_carrier": true,
@@ -483,10 +591,7 @@
           "holes_2x14",
           "holes_2x10"
         ],
-        "outer": [
-          "no",
-          "standoff"
-        ]
+        "outer": "no"
       },
       "translation": [
         0,
@@ -496,10 +601,10 @@
       "explode": 0.0
     },
     {
-      "id": "plug_outer_high",
+      "id": "plug_outer_no_high",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "plugs_outer"
+        "plugs_outer_no"
       ],
       "when": {
         "show_carrier": true,
@@ -507,10 +612,91 @@
           "female_2x14",
           "female_2x10"
         ],
-        "outer": [
-          "no",
-          "standoff"
-        ]
+        "outer": "no"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "plug_outer_hole_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "plugs_outer_hole"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "outer": "hole"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "plug_outer_hole_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "plugs_outer_hole"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "outer": "hole"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "pad_outer_standoff_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "pads_standoff_outer"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "outer": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "pad_outer_standoff_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "pads_standoff_outer"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "outer": "standoff"
       },
       "translation": [
         0,
@@ -568,10 +754,10 @@
       "explode": 0.0
     },
     {
-      "id": "plug_inner_low",
+      "id": "plug_inner_no_low",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "plugs_inner"
+        "plugs_inner_no"
       ],
       "when": {
         "show_carrier": true,
@@ -579,10 +765,7 @@
           "holes_2x14",
           "holes_2x10"
         ],
-        "inner": [
-          "no",
-          "standoff"
-        ]
+        "inner": "no"
       },
       "translation": [
         0,
@@ -592,10 +775,10 @@
       "explode": 0.0
     },
     {
-      "id": "plug_inner_high",
+      "id": "plug_inner_no_high",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "plugs_inner"
+        "plugs_inner_no"
       ],
       "when": {
         "show_carrier": true,
@@ -603,10 +786,91 @@
           "female_2x14",
           "female_2x10"
         ],
-        "inner": [
-          "no",
-          "standoff"
-        ]
+        "inner": "no"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "plug_inner_hole_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "plugs_inner_hole"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "inner": "hole"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "plug_inner_hole_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "plugs_inner_hole"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "inner": "hole"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "pad_inner_standoff_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "pads_standoff_inner"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "inner": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "pad_inner_standoff_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "pads_standoff_inner"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "inner": "standoff"
       },
       "translation": [
         0,
@@ -664,10 +928,10 @@
       "explode": 0.0
     },
     {
-      "id": "plug_medium_low",
+      "id": "plug_medium_no_low",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "plugs_medium"
+        "plugs_medium_no"
       ],
       "when": {
         "show_carrier": true,
@@ -675,10 +939,7 @@
           "holes_2x14",
           "holes_2x10"
         ],
-        "medium": [
-          "no",
-          "standoff"
-        ]
+        "medium": "no"
       },
       "translation": [
         0,
@@ -688,10 +949,10 @@
       "explode": 0.0
     },
     {
-      "id": "plug_medium_high",
+      "id": "plug_medium_no_high",
       "glb": "models/um982_carrier.glb",
       "nodes": [
-        "plugs_medium"
+        "plugs_medium_no"
       ],
       "when": {
         "show_carrier": true,
@@ -699,10 +960,91 @@
           "female_2x14",
           "female_2x10"
         ],
-        "medium": [
-          "no",
-          "standoff"
-        ]
+        "medium": "no"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "plug_medium_hole_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "plugs_medium_hole"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "medium": "hole"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "plug_medium_hole_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "plugs_medium_hole"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "medium": "hole"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "pad_medium_standoff_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "pads_standoff_medium"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "medium": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0025,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "pad_medium_standoff_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "pads_standoff_medium"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "medium": "standoff"
       },
       "translation": [
         0,
@@ -9176,7 +9518,7 @@
       ],
       "description": "Inward-facing copper plating inside the evaluation-board through holes, visible from top and bottom."
     },
-    "iface_holes_2x14": {
+    "pads_iface_holes_2x14": {
       "title": "J6 direct-solder holes",
       "subtitle": "2×14 plated through-holes",
       "badge": "PTH",
@@ -9191,7 +9533,7 @@
         }
       ]
     },
-    "iface_holes_2x10": {
+    "pads_iface_holes_2x10": {
       "title": "J6 direct-solder holes",
       "subtitle": "2×10 plated through-holes",
       "badge": "PTH",
@@ -9206,7 +9548,37 @@
         }
       ]
     },
-    "debug_holes": {
+    "pads_iface_female_2x14": {
+      "title": "J6 female socket pads",
+      "subtitle": "2×14 plated through-holes",
+      "badge": "PTH",
+      "fields": [
+        {
+          "label": "Row spacing",
+          "value": "2.00 mm"
+        },
+        {
+          "label": "Lift",
+          "value": "6.5 mm SMT standoffs"
+        }
+      ]
+    },
+    "pads_iface_female_2x10": {
+      "title": "J6 female socket pads",
+      "subtitle": "2×10 plated through-holes",
+      "badge": "PTH",
+      "fields": [
+        {
+          "label": "Row spacing",
+          "value": "2.00 mm"
+        },
+        {
+          "label": "Lift",
+          "value": "6.5 mm SMT standoffs"
+        }
+      ]
+    },
+    "debug_pads": {
       "title": "Debug pass-through holes",
       "subtitle": "J3/J4/J8/J9 clearance",
       "badge": "PTH",

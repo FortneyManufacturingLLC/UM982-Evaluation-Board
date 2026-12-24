@@ -3,12 +3,15 @@
 # Copyright (c) 2026 Fortney Manufacturing LLC
 """Give the KiCad GLB export proper component / board materials.
 
-KiCad 9's ``pcb export glb`` leaves most footprint 3D models without materials
-(rendering white in glTF viewers) and gives the substrate a mismatched green.
-This post-processor assigns practical PBR colours by reference designator using
-``manufacturing/placement.csv``: black IC/header plastic, ceramic tan MLCCs,
-dark resistors/inductors, white LEDs, gold coaxial/test parts, silver modules
-and a solder-mask green substrate matching the textured surface overlay.
+KiCad 9's ``pcb export glb`` can leave footprint 3D models with missing
+materials and gives the substrate a mismatched green.  This post-processor
+assigns practical PBR colours by reference designator using
+``manufacturing/placement.csv``: black IC/header plastic, ceramic MLCCs,
+dark resistors/inductors, LEDs, gold coaxial/test parts, silver modules and
+a dark solder-mask green substrate matched to the textured surface overlay.
+
+Real KiCad connector material groups (black plastic / cream PTFE / gold) are
+preserved for J5/J6/J7 and U1 instead of being flattened to one colour.
 
 Usage: python tools/style_um982eb_glb.py [--glb models/um982eb.glb]
 """
@@ -26,18 +29,20 @@ PLACEMENT = ROOT / "manufacturing" / "placement.csv"
 
 # linear-RGB material palette for the shared WebGL/glTF PBR shader
 PALETTE = {
-    "plastic_black": dict(color=[0.012, 0.012, 0.014], metal=0.02, rough=0.50),
-    "plastic_dark": dict(color=[0.020, 0.020, 0.024], metal=0.03, rough=0.50),
+    "plastic_black": dict(color=[0.020, 0.019, 0.019], metal=0.0, rough=0.55),
+    "plastic_dark": dict(color=[0.020, 0.019, 0.019], metal=0.0, rough=0.55),
     "resistor": dict(color=[0.032, 0.032, 0.036], metal=0.08, rough=0.45),
     "ceramic": dict(color=[0.34, 0.20, 0.10], metal=0.0, rough=0.55),
     "ceramic_light": dict(color=[0.42, 0.34, 0.22], metal=0.0, rough=0.55),
     "inductor": dict(color=[0.12, 0.11, 0.10], metal=0.25, rough=0.45),
     "led_white": dict(color=[0.62, 0.62, 0.56], metal=0.0, rough=0.35),
     "holder": dict(color=[0.22, 0.23, 0.25], metal=0.55, rough=0.40),
-    "gold": dict(color=[0.68, 0.42, 0.14], metal=0.85, rough=0.32),
+    "gold": dict(color=[0.46, 0.34, 0.010], metal=0.78, rough=0.30),
+    "insulator": dict(color=[0.720, 0.700, 0.580], metal=0.0, rough=0.45),
     "silver": dict(color=[0.55, 0.57, 0.60], metal=0.85, rough=0.32),
 }
-BOARD_MASK = dict(color=[0.0196, 0.1377, 0.0595], metal=0.0, rough=0.78)
+BOARD_MASK = dict(color=[0.022, 0.075, 0.047], metal=0.0, rough=0.78)
+LIGHT_NEUTRAL = 0.30
 
 
 def read_glb(path: Path):
@@ -60,7 +65,7 @@ def read_glb(path: Path):
 
 
 def write_glb(path: Path, doc: dict, binary: bytes):
-    raw_json = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    raw_json = json.dumps(doc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     raw_json += b" " * ((4 - len(raw_json) % 4) % 4)
     raw_bin = binary + b"\x00" * ((4 - len(binary) % 4) % 4)
     total = 12 + 8 + len(raw_json) + 8 + len(raw_bin)
@@ -120,11 +125,21 @@ def main():
     path = Path(args.glb)
     doc, binary = read_glb(path)
     mats = doc.setdefault("materials", [])
+    src_colors = [m.get("pbrMetallicRoughness", {}).get("baseColorFactor", [0.8, 0.8, 0.8, 1.0])[:3] for m in mats]
+
+    palette_index = {}
+    for i, mat in enumerate(mats):
+        nm = mat.get("name") or ""
+        if nm.startswith("um982_") and nm[len("um982_"):] in PALETTE:
+            palette_index[nm[len("um982_"):]] = i
 
     # Keep KiCad's per-material U1 model materials, but make them read as black plastic + silver metal.
     for i, mat in enumerate(mats):
+        if (mat.get("name") or "").startswith("um982_"):
+            continue
         pbr = mat.setdefault("pbrMetallicRoughness", {})
-        if i == 3 or (pbr.get("baseColorFactor", [0, 0, 0])[1] > 0.1 and pbr.get("baseColorFactor", [0, 0, 0])[0] < 0.15 and pbr.get("baseColorFactor", [0, 0, 0])[2] < 0.2):
+        base = pbr.get("baseColorFactor", [0, 0, 0, 1])
+        if i == 3 or (base[1] > 0.1 and base[0] < 0.15 and base[2] < 0.2):
             # board substrate material
             pbr["baseColorFactor"] = [*BOARD_MASK["color"], 1.0]
             pbr["metallicFactor"] = BOARD_MASK["metal"]
@@ -141,10 +156,13 @@ def main():
             pbr["roughnessFactor"] = PALETTE["plastic_black"]["rough"]
         mat["doubleSided"] = True
 
-    palette_index = {}
     for name, m in PALETTE.items():
-        palette_index[name] = len(mats)
-        doc["materials"].append({"name": "um982_" + name, **material_json(m)})
+        payload = {"name": "um982_" + name, **material_json(m)}
+        if name in palette_index and palette_index[name] < len(mats):
+            mats[palette_index[name]] = payload
+        else:
+            palette_index[name] = len(mats)
+            mats.append(payload)
 
     lookup = load_placement()
     assigned = 0
@@ -160,6 +178,21 @@ def main():
             # Leave the board substrate mesh and U1's dedicated materials alone.
             if 3 in used or name == "U1" or name.startswith("=>"):
                 pass
+            elif name in ("J5", "J6", "J7"):
+                # Preserve real KiCad connector material groups: black plastic,
+                # cream PTFE insulator and gold contacts.
+                for p in prims:
+                    oi = p.get("material")
+                    rgb = src_colors[oi] if isinstance(oi, int) and 0 <= oi < len(src_colors) else [0.8, 0.5, 0.2]
+                    mx, mn = max(rgb), min(rgb)
+                    if mx < 0.15:
+                        mat_name = "plastic_black"
+                    elif mn > 0.45 and (mx - mn) < 0.30:
+                        mat_name = "insulator"
+                    else:
+                        mat_name = "gold"
+                    p["material"] = palette_index[mat_name]
+                assigned += 1
             else:
                 mat_name = pick_material(name, lookup.get(name, ""))
                 mi = palette_index[mat_name]

@@ -48,8 +48,8 @@ TEX_W = 3072
 TEX_H = round(TEX_W * BOARD_H / BOARD_W)
 
 # sRGB colours for the composited board surface
-COL_BASE = (38, 104, 68)
-COL_GOLD = (212, 168, 82)
+COL_BASE = (46, 78, 63)
+COL_GOLD = (228, 190, 22)
 COL_SILK = (242, 242, 232)
 
 
