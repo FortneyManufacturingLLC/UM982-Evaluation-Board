@@ -1,77 +1,96 @@
 ﻿<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# UM982 Evaluation Board
+<h1 align="center">UM982eb Evaluation Board</h1>
 
-Unofficial KiCad reconstruction of the Unicore UM982eb evaluation board, the carrier for the UM982 dual-antenna RTK GNSS module. Rebuilt from the schematics, assembly drawings and board photos in the UM982eb User Manual R1.2; no official CAD files are public.
+<p align="center">
+  <strong>Unofficial KiCad reconstruction of the Unicore UM982eb RTK GNSS evaluation board</strong><br>
+  <a href="https://fortneymanufacturingllc.github.io/UM982-Evaluation-Board/"><strong>Open the interactive 3D configurator &rarr;</strong></a>
+  &nbsp;·&nbsp; <a href="#carrier-footprints">Carrier footprints</a>
+  &nbsp;·&nbsp; <a href="kicad/um982eb.kicad_pro">KiCad project</a>
+</p>
 
-![UM982eb top](images/3d_top.png)
-![UM982eb bottom](images/3d_bottom.png)
+<p align="center">
+  <sub>KiCad 9 &nbsp;·&nbsp; 71.08 × 45.47 mm &nbsp;·&nbsp; 4-layer &nbsp;·&nbsp; CERN-OHL-S-2.0 / CC-BY-SA-4.0</sub>
+</p>
+
+| Top | Bottom |
+|:---:|:---:|
+| ![UM982eb top](images/3d_top.png) | ![UM982eb bottom](images/3d_bottom.png) |
+
+> **Reference reconstruction, not a fab-ready board.** The schematic, placement, silkscreen and net assignments are complete; copper routing is not. Use this as a mechanical/assembly and schematic reference. Rebuilt from the schematics, assembly drawings and photos in the Unicore UM982eb User Manual R1.2; no official CAD files are public.
 
 ## Interactive viewer
 
-[Open the live 3D viewer and carrier configurator &rarr;](https://fortneymanufacturingllc.github.io/UM982-Evaluation-Board/)
+[![UM982eb carrier configurator](images/interactive-viewer.png)](https://fortneymanufacturingllc.github.io/UM982-Evaluation-Board/)
 
-![Carrier configurator](images/interactive-viewer.png)
+`docs/index.html` is a self-contained WebGL configurator built with the shared [`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer) engine. It shows the evaluation board on a 96 × 66 mm demo carrier and exports configured carrier footprints and 3D models.
 
-`docs/index.html` is a self-contained WebGL configurator built with the shared [`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer) engine. It shows the UM982eb board on a 96 × 66 mm demo carrier and lets you toggle the board, J6 male pins (2×14, 2×10 or none), optional PPS/debug connectors, carrier holes/standoffs, J6 interface, and debug-port options. It also exports configured carrier footprints, 3D model bundles and GLBs.
+| Eval board options | Carrier options |
+|---|---|
+| **J6 male pins:** 2×14, 2×10 centre pins, or none | **Mounting holes X1–X12:** no hole, NPTH hole, or SMT standoff |
+| **PPS coaxial J1 / J2:** optional MMCX jacks | **J6 interface:** 2×14 or 2×10 female socket, or direct-solder holes |
+| **Debug headers J3/J4/J8/J9:** optional 1×2 headers | **Debug ports:** no holes, pass-through holes, or female sockets |
 
-The evaluation board is a reference reconstruction; its components and BOM are not modified for cost. Carrier footprints use cheap LCSC hardware. See `manufacturing/LCSC_SOURCING.md` and `carrier-footprints/README.md` for part numbers and sourcing notes.
+The demo carrier has detailed copper, silkscreen, standoffs and headers. The evaluation board itself is a reference reconstruction; its components and BOM are not modified for cost.
 
 ## Board
 
-- 71.08 × 45.47 mm, 2.54 mm corner radius, 1.6 mm, 4-layer
-- 223 components, 126 nets
-- UM982 module, 3.3 V LDO, 5 V boost for antenna bias, dual antenna bias/feed with FPF2004 short protection, MS621T backup cell, 2×14 2 mm host header, 14 indicator LEDs, test points and debug headers
-- Placement, outline, silkscreen and net assignments are done; copper routing is not. Treat this as a mechanical/assembly and schematic reference, not a fab-ready routed board.
+| | |
+|---|---|
+| **Size** | 71.08 × 45.47 mm, 2.54 mm corner radius, 1.6 mm, 4-layer |
+| **Design** | 223 components, 126 nets |
+| **Circuits** | UM982 module, 3.3 V LDO, 5 V boost for antenna bias, dual antenna feed/bias with FPF2004 protection, MS621T backup cell, 2×14 2 mm host header, 14 LEDs, test points and debug headers |
+| **Status** | Placement, outline, silkscreen and nets done; copper not routed |
 
-Other views are in `images/`; `reports/` has the schematic PDF, netlist and board STEP.
-
-## Repository layout
-
-```
-kicad/              KiCad 9 project and footprints (open kicad/um982eb.kicad_pro)
-carrier-footprints/ carrier mount footprints + LCSC SMT standoff STEP models
-manufacturing/      BOM, placement, pin/net map, J6 pinout, LCSC sourcing notes
-models/             viewer GLBs, carrier outputs and related assets
-tools/              asset and export generators
-docs/               configurator page and REFERENCES.md
-images/             renders, reference drawings and carrier examples
-reports/            schematic PDF, netlist, board STEP
-```
+Other renders are in `images/`; `reports/` contains the schematic PDF, netlist and board STEP export.
 
 ## Carrier footprints
 
-`carrier-footprints/UM982EB_Carrier.pretty/` has footprints for mounting the eval board on a carrier. Origin is the centre of the eval board.
+`carrier-footprints/UM982EB_Carrier.pretty/` provides footprints for mounting the eval board on a carrier board. Origin is the centre of the eval board.
 
 | Footprint | Mounting |
 |---|---|
 | `UM982EB_Carrier_FemaleHeader` | **Default.** 6.5 mm LCSC SMT standoffs on 6.4 mm SMD pads + 4.3 mm 2×14 female socket for J6 |
 | `UM982EB_Carrier_DirectSolder` | 2.5 mm LCSC SMT standoffs + 28 plated through-holes for direct-soldering the J6 pins |
 | `UM982EB_Carrier_StandIn` | All 12 holes + outline/markers, no hardware (use your own standoffs) |
-| `UM982EB_Holes_Outer4` / `Inner4` / `Medium4` | Hole groups only (NPTH Ø3.4 / Ø2.5 / Ø2.0 mm) |
-| `UM982EB_Holes_All8` / `All12` | Combined hole sets |
+| `UM982EB_Holes_Outer4` · `Inner4` · `Medium4` | Hole groups only (NPTH Ø3.4 / Ø2.5 / Ø2.0 mm) |
+| `UM982EB_Holes_All8` · `All12` | Combined hole sets |
 
-The carrier hardware uses LCSC parts: 2×14/2×10 male headers (`C56596886` / `C56596882`), 4.3 mm female sockets (`C22436146` / `C22373861`) and SMT standoffs (`C5301796` 6.5 mm above board and `C49236535` 2.5 mm above board). The standoffs have a 1.53 mm locating peg that goes into a 4.22 mm carrier hole. Details are in `carrier-footprints/README.md`.
+Carrier hardware uses cheap LCSC parts: 2×14/2×10 male headers (`C56596886` / `C56596882`), 4.3 mm female sockets (`C22436146` / `C22373861`) and SMT standoffs (`C5301796` 6.5 mm and `C49236535` 2.5 mm above board). The standoffs use a 1.53 mm locating peg in a 4.22 mm carrier hole. Full part notes are in `carrier-footprints/README.md`; component sourcing notes for the eval board are in `manufacturing/LCSC_SOURCING.md`.
 
-Coordinates and hole notes are in `carrier-footprints/README.md`; `images/carrier_reference.png` shows the hole layout. Inner and medium hole positions are photo-measured — verify them against the physical board before cutting a carrier.
+| Female header + SMT standoffs | Eval board mounted | Direct solder |
+|:---:|:---:|:---:|
+| ![Carrier footprint](images/carrier_footprint_3d.png) | ![Eval board mounted on carrier](images/carrier_mounted_3d.png) | ![Direct-solder carrier footprint](images/carrier_direct_solder_3d.png) |
 
-### Carrier board examples
-
-![Carrier footprint with female header and SMT standoffs](images/carrier_footprint_3d.png)
-![Eval board mounted on carrier](images/carrier_mounted_3d.png)
-![Direct-solder carrier footprint](images/carrier_direct_solder_3d.png)
+Inner and medium hole positions are photo-measured. Verify hole sizes, heights and clearances against the physical board before cutting a carrier.
 
 ## KiCad notes
 
-- Open with KiCad 9 (`kicad/um982eb.kicad_pro`). The schematic is a clean redraw; the exported netlist matches the design data.
+- Open **`kicad/um982eb.kicad_pro`** in KiCad 9. The schematic is a clean redraw; the exported netlist matches the design data.
 - Standard footprints come from the KiCad library. `UM982_LGA48` is reconstructed from the module datasheet: 48 perimeter pads at 1.27 mm pitch plus 35 thermal pads. Check it against Unicore's recommended land pattern before fabricating.
-- Bottom-side placement comes from the manual's bottom assembly drawing; most parts are within a few tenths of a millimetre, some ICs/test points closer to ±1 mm.
+- Bottom-side placement follows the manual's bottom assembly drawing; most parts are within a few tenths of a millimetre, some ICs/test points closer to ±1 mm.
 - The bottom exposed-copper pad, via grid, fiducials, bare-copper pads and medium holes are in `um982eb:UM982EB_BoardFeatures`.
-- DRC has no shorts or clearance errors; remaining courtyard overlaps come from tight official spacing, and unrouted nets show as unconnected.
+- DRC has no shorts or clearance errors. Remaining courtyard overlaps come from tight official spacing; unrouted nets show as unconnected.
 - `NC`/DNP parts such as R45 are intentionally unpopulated; their footprints and pads remain on the board.
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `kicad/` | KiCad 9 project, footprints and STEP bodies |
+| `carrier-footprints/` | Carrier mount footprints + LCSC SMT standoff models |
+| `manufacturing/` | BOM, placement, pin/net map, J6 pinout, LCSC sourcing notes |
+| `models/` | Viewer GLBs, carrier outputs and related assets |
+| `tools/` | Asset/export generators and snapshot capture |
+| `reports/` | Schematic PDF, netlist and board STEP |
+| `docs/` | Configurator page and `REFERENCES.md` |
+| `images/` | Renders, reference drawings and carrier examples |
 
 ## Rebuilding assets
 
-Generated images, GLBs and configurator files are rebuilt by `.github/workflows/render-images.yml` on release, manual dispatch and relevant pushes. Locally, the main steps are:
+Generated images, GLBs and configurator files are rebuilt by `.github/workflows/render-images.yml` on release, manual dispatch and relevant pushes.
+
+<details>
+<summary>Local rebuild commands</summary>
 
 ```powershell
 python tools/export_kicad_step_glbs.py
@@ -79,11 +98,12 @@ python tools/generate_um982_viewer_assets.py
 python ../hardware-viewer/tools/build_viewer.py viewer.json
 ```
 
-See the headers of the scripts in `tools/` for KiCad/Python prerequisites. All 324 generated carrier footprints are loaded with KiCad `pcbnew`. Verify hole positions, heights, clearances and footprints against physical parts before fabrication.
+See the script headers in `tools/` for KiCad/Python prerequisites. All 324 generated carrier footprints are loaded with KiCad `pcbnew`.
+</details>
 
 ## References
 
-See `docs/REFERENCES.md`.
+See [`docs/REFERENCES.md`](docs/REFERENCES.md).
 
 ## Licensing
 
