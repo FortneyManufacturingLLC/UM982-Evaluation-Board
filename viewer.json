@@ -29,7 +29,7 @@
       "Scroll to zoom"
     ],
     "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
-    "note_html": "The demo carrier has detailed copper pours/traces, vias, fiducials and KiCad stroke-font silkscreen. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5301796 SMTSOM365BTR (6.5 mm above board, female option, matching 4.3 mm socket + 2.0 mm male header insulation) and C49236535 SMTSOM325BTR (2.5 mm above board, direct-solder option) on 6.4 mm SMD pads with 4.22 mm NPTH locating holes for their 1.53 mm underside pegs. Female-header interfaces lift the board 6.5 mm; direct-solder interfaces lift it 2.5 mm and automatically add J5/J7 antenna clearance holes. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
+    "note_html": "The demo carrier matches the KiCad demo board: dark solder mask, real footprint silkscreen and pads, and STEP-backed 3D hardware. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5301796 SMTSOM365BTR (6.5 mm above board, female option, matching 4.3 mm socket + 2.0 mm male header insulation) and C5301786 SMTSOM340BTR (4.0 mm above board, direct-solder option, clearing the 2.79 mm battery holder) on 6.4 mm SMD pads with 4.22 mm NPTH locating holes for their 1.53 mm underside pegs. Female-header interfaces lift the board 6.5 mm; direct-solder interfaces lift it 4.0 mm and automatically add 6.5 mm J5/J7 antenna clearance holes for the bottom-side MMCX bodies and mating plugs. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
     "count_noun": "layers visible",
     "stage_badge": "UM982EB carrier configurator"
   },
@@ -185,7 +185,7 @@
       "default": "female_2x14",
       "section": "Carrier footprint",
       "wide": true,
-      "help": "LCSC hardware: female C22436146 (2x14) / C22373861 (2x10, 4.3H) on 6.5 mm SMT standoffs (C5301796); direct-solder uses holes plus 2.5 mm SMT standoffs (C49236535) and adds J5/J7 antenna clearance holes.",
+      "help": "LCSC hardware: female C22436146 (2x14) / C22373861 (2x10, 4.3H) on 6.5 mm SMT standoffs (C5301796); direct-solder uses holes plus 4.0 mm SMT standoffs (C5301786), clears the 2.79 mm battery holder, and adds 6.5 mm J5/J7 antenna clearance holes.",
       "options": [
         {
           "value": "female_2x14",
@@ -266,7 +266,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -303,7 +303,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -320,7 +320,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -405,7 +405,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -463,7 +463,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -508,7 +508,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -553,7 +553,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -595,7 +595,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -637,7 +637,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -679,7 +679,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -709,10 +709,10 @@
       "id": "standoff_outer_low",
       "glb": "models/um982_carrier_hw.glb",
       "nodes": [
-        "SO25_1",
-        "SO25_2",
-        "SO25_3",
-        "SO25_4"
+        "SO40_1",
+        "SO40_2",
+        "SO40_3",
+        "SO40_4"
       ],
       "when": {
         "show_carrier": true,
@@ -724,7 +724,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -769,7 +769,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -811,7 +811,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -853,7 +853,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -883,10 +883,10 @@
       "id": "standoff_inner_low",
       "glb": "models/um982_carrier_hw.glb",
       "nodes": [
-        "SI25_1",
-        "SI25_2",
-        "SI25_3",
-        "SI25_4"
+        "SI40_1",
+        "SI40_2",
+        "SI40_3",
+        "SI40_4"
       ],
       "when": {
         "show_carrier": true,
@@ -898,7 +898,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -943,7 +943,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -985,7 +985,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -1027,7 +1027,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -1057,10 +1057,10 @@
       "id": "standoff_medium_low",
       "glb": "models/um982_carrier_hw.glb",
       "nodes": [
-        "SM25_1",
-        "SM25_2",
-        "SM25_3",
-        "SM25_4"
+        "SM40_1",
+        "SM40_2",
+        "SM40_3",
+        "SM40_4"
       ],
       "when": {
         "show_carrier": true,
@@ -1072,7 +1072,7 @@
       },
       "translation": [
         0,
-        -0.0025,
+        -0.004,
         0
       ],
       "explode": 0.0
@@ -1093,6 +1093,626 @@
           "female_2x10"
         ],
         "medium": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_fixed_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_prefix",
+        "id_sep1",
+        "id_sep2",
+        "id_sep3",
+        "id_suffix"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ]
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_fixed_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_prefix",
+        "id_sep1",
+        "id_sep2",
+        "id_sep3",
+        "id_suffix"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ]
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_iface_female_2x14",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_iface_F2x14"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": "female_2x14"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_iface_female_2x10",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_iface_F2x10"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": "female_2x10"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_iface_holes_2x14",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_iface_H2x14"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": "holes_2x14"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_iface_holes_2x10",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_iface_H2x10"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": "holes_2x10"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_outer_no_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_outer_N"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "outer": "no"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_outer_no_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_outer_N"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "outer": "no"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_outer_hole_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_outer_H"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "outer": "hole"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_outer_hole_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_outer_H"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "outer": "hole"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_outer_standoff_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_outer_S"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "outer": "standoff"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_outer_standoff_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_outer_S"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "outer": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_inner_no_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_inner_N"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "inner": "no"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_inner_no_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_inner_N"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "inner": "no"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_inner_hole_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_inner_H"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "inner": "hole"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_inner_hole_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_inner_H"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "inner": "hole"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_inner_standoff_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_inner_S"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "inner": "standoff"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_inner_standoff_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_inner_S"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "inner": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_medium_no_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_medium_N"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "medium": "no"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_medium_no_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_medium_N"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "medium": "no"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_medium_hole_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_medium_H"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "medium": "hole"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_medium_hole_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_medium_H"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "medium": "hole"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_medium_standoff_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_medium_S"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "medium": "standoff"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_medium_standoff_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_medium_S"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "medium": "standoff"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_debug_iface_none_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_debug_N"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "debug_iface": "none"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_debug_iface_none_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_debug_N"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "debug_iface": "none"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_debug_iface_hole_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_debug_H"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "debug_iface": "hole"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_debug_iface_hole_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_debug_H"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "debug_iface": "hole"
+      },
+      "translation": [
+        0,
+        -0.0065,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_debug_iface_standoff_low",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_debug_F"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "holes_2x14",
+          "holes_2x10"
+        ],
+        "debug_iface": "standoff"
+      },
+      "translation": [
+        0,
+        -0.004,
+        0
+      ],
+      "explode": 0.0
+    },
+    {
+      "id": "id_debug_iface_standoff_high",
+      "glb": "models/um982_carrier.glb",
+      "nodes": [
+        "id_debug_F"
+      ],
+      "when": {
+        "show_carrier": true,
+        "interface": [
+          "female_2x14",
+          "female_2x10"
+        ],
+        "debug_iface": "standoff"
       },
       "translation": [
         0,
@@ -1186,8 +1806,8 @@
   ],
   "attachments": [
     {
-      "id": "smt_standoff_smtsom325btr.step",
-      "path": "carrier-footprints/3d/smt_standoff_smtsom325btr.step"
+      "id": "smt_standoff_smtsom340btr.step",
+      "path": "carrier-footprints/3d/smt_standoff_smtsom340btr.step"
     },
     {
       "id": "smt_standoff_smtsom365btr.step",
@@ -1332,7 +1952,7 @@
           "holes_2x10"
         ]
       },
-      "message": "Populated debug headers J3/J4/J8/J9 need clearance on a 2.5 mm direct-solder carrier. Add pass-through holes or use a 6.5 mm female interface."
+      "message": "Populated debug headers J3/J4/J8/J9 need clearance on a 4.0 mm direct-solder carrier. Add pass-through holes or use a 6.5 mm female interface."
     },
     {
       "id": "debug_sockets_unmated",
@@ -9529,7 +10149,7 @@
         },
         {
           "label": "Lift",
-          "value": "2.5 mm SMT standoffs"
+          "value": "4.0 mm SMT standoffs"
         }
       ]
     },
@@ -9544,7 +10164,7 @@
         },
         {
           "label": "Lift",
-          "value": "2.5 mm SMT standoffs"
+          "value": "4.0 mm SMT standoffs"
         }
       ]
     },
@@ -9586,9 +10206,9 @@
     },
     "debug_female_low": {
       "title": "Debug sockets",
-      "subtitle": "1×02 female sockets · 2.5 mm lift",
+      "subtitle": "1×02 female sockets · 4.0 mm lift",
       "badge": "LCSC",
-      "description": "Carrier-side debug sockets sized for the 2.5 mm direct-solder carrier stack."
+      "description": "Carrier-side debug sockets sized for the 4.0 mm direct-solder carrier stack."
     },
     "debug_female_high": {
       "title": "Debug sockets",
@@ -9596,15 +10216,15 @@
       "badge": "LCSC",
       "description": "Carrier-side debug sockets sized for the 6.5 mm female-interface carrier stack."
     },
-    "SO25_1": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SO40_1": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Outer X1–X4 · #1",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -9616,24 +10236,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SO25_2": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SO40_2": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Outer X1–X4 · #2",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -9645,24 +10265,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SO25_3": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SO40_3": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Outer X1–X4 · #3",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -9674,24 +10294,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SO25_4": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SO40_4": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Outer X1–X4 · #4",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -9703,13 +10323,13 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
     "SO76_1": {
@@ -9828,15 +10448,15 @@
         "url": "https://www.lcsc.com/search?q=C5301796"
       }
     },
-    "SI25_1": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SI40_1": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Inner X5–X8 · #1",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -9848,24 +10468,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SI25_2": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SI40_2": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Inner X5–X8 · #2",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -9877,24 +10497,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SI25_3": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SI40_3": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Inner X5–X8 · #3",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -9906,24 +10526,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SI25_4": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SI40_4": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Inner X5–X8 · #4",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -9935,13 +10555,13 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
     "SI76_1": {
@@ -10060,15 +10680,15 @@
         "url": "https://www.lcsc.com/search?q=C5301796"
       }
     },
-    "SM25_1": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SM40_1": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Medium X9–X12 · #1",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -10080,24 +10700,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SM25_2": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SM40_2": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Medium X9–X12 · #2",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -10109,24 +10729,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SM25_3": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SM40_3": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Medium X9–X12 · #3",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -10138,24 +10758,24 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
-    "SM25_4": {
-      "title": "M3 SMT standoff · 2.5 mm",
+    "SM40_4": {
+      "title": "M3 SMT standoff · 4.0 mm",
       "subtitle": "Medium X9–X12 · #4",
-      "badge": "C49236535",
-      "description": "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg",
+      "badge": "C5301786",
+      "description": "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder",
       "fields": [
         {
           "label": "Height above board",
-          "value": "2.5 mm"
+          "value": "4.0 mm"
         },
         {
           "label": "Locating peg",
@@ -10167,13 +10787,13 @@
         },
         {
           "label": "LCSC",
-          "value": "C49236535",
-          "url": "https://www.lcsc.com/search?q=C49236535"
+          "value": "C5301786",
+          "url": "https://www.lcsc.com/search?q=C5301786"
         }
       ],
       "link": {
-        "label": "Search C49236535 on LCSC",
-        "url": "https://www.lcsc.com/search?q=C49236535"
+        "label": "Search C5301786 on LCSC",
+        "url": "https://www.lcsc.com/search?q=C5301786"
       }
     },
     "SM76_1": {
@@ -10383,7 +11003,7 @@
       "zip_filename": "{carrier_config}.kicad_mod",
       "assets_field": "assets",
       "asset_prefix": "3d/",
-      "readme": "UM982EB carrier footprint - Fortney Manufacturing LLC\nLicense: CERN-OHL-S-2.0 (hardware/CAD)\n\nConfigurations:\n  PCB:                 {pcb_config}\n  Carrier footprint:   {carrier_config}\n  Interface:           {interface} (female interfaces lift the eval board 6.5 mm;\n                        direct-solder interfaces lift it 2.5 mm and include J5/J7 antenna clearance holes)\n  Mounting holes:      outer={outer}; inner={inner}; medium={medium}\n  Debug ports:         {debug_iface}\n  Carrier hardware:    LCSC\n    J6 2x14 female socket: C22436146 HC-PM200-4.3H-2x14PZ (verify 4.3 mm body engagement)\n    J6 2x10 female socket: C22373861 HC-PM200-4.3H-2x10PZ (verify 4.3 mm body engagement)\n    J6 2x14 male header:   C56596886 YXY-PZ2.0-2X14PIN-DIP\n    J6 2x10 male header:   C56596882 YXY-PZ2.0-2X10PIN-DIP\n    SMT standoff 6.5 mm:   C5301796 SMTSOM365BTR (M3x5.56xL6.5+1.53mm; +1.53mm locating peg into carrier)\n    SMT standoff 2.5 mm:   C49236535 SMTSOM325BTR (M3x5.56xL2.5+1.53mm; +1.53mm locating peg into carrier)\n\nFiles:\n  {carrier_config}.kicad_mod - configured footprint, origin at eval-board centre;\n                               footprint name and F.SilkS identifier match the carrier ID\n  3d/*.step                  - LCSC SMT standoff model(s) referenced by the footprint\n\nThe footprint references SMT standoffs as ${KIPRJMOD}/3d/smt_standoff_*.step. Standoff pads\nare 6.4 mm SMD pads with a 4.22 mm NPTH locating hole for the 1.53 mm peg on the underside\nof each standoff (L is the above-board height; +1.53 mm goes into the carrier). Copy the\n3d folder next to your KiCad project as 3d/. Interface and debug female models use the\nstandard KiCad 3D library under\n${KICAD9_3DMODEL_DIR}/Connector_PinSocket_*; the eval board itself is a reference\nreconstruction and its BOM is intentionally not cost-reduced.\nVerify hole positions, mating heights and footprints against physical parts before fab.\n"
+      "readme": "UM982EB carrier footprint - Fortney Manufacturing LLC\nLicense: CERN-OHL-S-2.0 (hardware/CAD)\n\nConfigurations:\n  PCB:                 {pcb_config}\n  Carrier footprint:   {carrier_config}\n  Interface:           {interface} (female interfaces lift the eval board 6.5 mm;\n                        direct-solder interfaces lift it 4.0 mm and include 6.5 mm J5/J7 antenna clearance holes)\n  Mounting holes:      outer={outer}; inner={inner}; medium={medium}\n  Debug ports:         {debug_iface}\n  Carrier hardware:    LCSC\n    J6 2x14 female socket: C22436146 HC-PM200-4.3H-2x14PZ (verify 4.3 mm body engagement)\n    J6 2x10 female socket: C22373861 HC-PM200-4.3H-2x10PZ (verify 4.3 mm body engagement)\n    J6 2x14 male header:   C56596886 YXY-PZ2.0-2X14PIN-DIP\n    J6 2x10 male header:   C56596882 YXY-PZ2.0-2X10PIN-DIP\n    SMT standoff 6.5 mm:   C5301796 SMTSOM365BTR (M3x5.56xL6.5+1.53mm; +1.53mm locating peg into carrier)\n    SMT standoff 4.0 mm:   C5301786 SMTSOM340BTR (M3x5.56xL4.0+1.53mm; +1.53mm locating peg into carrier)\n\nFiles:\n  {carrier_config}.kicad_mod - configured footprint, origin at eval-board centre;\n                               footprint name and F.SilkS identifier match the carrier ID\n  3d/*.step                  - LCSC SMT standoff model(s) referenced by the footprint\n\nThe footprint references SMT standoffs as ${KIPRJMOD}/3d/smt_standoff_*.step. Standoff pads\nare 6.4 mm SMD pads with a 4.22 mm NPTH locating hole for the 1.53 mm peg on the underside\nof each standoff (L is the above-board height; +1.53 mm goes into the carrier). Copy the\n3d folder next to your KiCad project as 3d/. Interface and debug female models use the\nstandard KiCad 3D library under\n${KICAD9_3DMODEL_DIR}/Connector_PinSocket_*; the eval board itself is a reference\nreconstruction and its BOM is intentionally not cost-reduced.\nVerify hole positions, mating heights and footprints against physical parts before fab.\n"
     },
     {
       "id": "visible_model",

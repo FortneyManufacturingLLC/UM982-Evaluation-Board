@@ -124,7 +124,7 @@ def make_demo_project(tmp: Path, mode: str, mounted: bool):
         sub = "71.08 x 45.47 mm  |  LCSC C5301796 SMT standoffs + C22436146 2x14 female"
     else:
         ident = "UM982EB-CAR-H2x14-S-H-H-DBGN"
-        sub = "71.08 x 45.47 mm  |  LCSC C49236535 SMT standoffs + direct-solder J6 + J5/J7 antenna holes"
+        sub = "71.08 x 45.47 mm  |  LCSC C5301786 SMT standoffs + direct-solder J6 + 6.5 mm J5/J7 antenna holes"
     text(ident, 48.0, 4.6, size=1.5, thick=0.25)
     text(sub, 48.0, 62.5, size=1.05, thick=0.16)
     if mounted:

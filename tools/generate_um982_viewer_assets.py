@@ -64,9 +64,9 @@ LCSC_MALE_2X10 = "C56596882 YXY-PZ2.0-2X10PIN-DIP"
 LCSC_FEMALE_2X14 = "C22436146 HC-PM200-4.3H-2x14PZ"
 LCSC_FEMALE_2X10 = "C22373861 HC-PM200-4.3H-2x10PZ"
 LCSC_STANDOFF_FEMALE = "C5301796 SMTSOM365BTR (M3x5.56xL6.5+1.53mm; 6.5mm above board + 1.53mm locating peg)"
-LCSC_STANDOFF_LOW = "C49236535 SMTSOM325BTR (M3x5.56xL2.5+1.53mm; 2.5mm above board + 1.53mm locating peg)"
+LCSC_STANDOFF_LOW = "C5301786 SMTSOM340BTR (M3x5.56xL4+1.53mm; 4.0mm above board + 1.53mm locating peg)"
 SMT_STANDOFF_FEMALE_FILE = "smt_standoff_smtsom365btr.step"
-SMT_STANDOFF_LOW_FILE = "smt_standoff_smtsom325btr.step"
+SMT_STANDOFF_LOW_FILE = "smt_standoff_smtsom340btr.step"
 STANDOFF_HOLE = 4.22   # carrier locating hole for the 1.53 mm locating peg (PEM/YIYUAN C max 4.09)
 STANDOFF_PAD = 6.4     # SMD solder pad diameter (min recommended 6.2 mm)
 
@@ -280,7 +280,7 @@ J6_ROWS_2X10 = list(range(2, 12))                # centre 10 rows
 
 J5_POS = (4.33, 13.48)                           # bottom-side antenna connectors
 J7_POS = (4.33, 30.48)
-ANTENNA_HOLE_DRILL = 3.8
+ANTENNA_HOLE_DRILL = 6.5                           # J5/J7 MMCX body + mating-plug clearance
 
 DEBUG_PADS = [                                   # J3/J4 top, J8/J9 bottom
     (22.43, 2.44), (24.97, 2.44),
@@ -357,17 +357,25 @@ def physical_to_viewer(x_mm, z_mm):
 CARRIER_MOUNT_HOLES = [physical_to_viewer(x, z) for x, z in ((6.0, 6.0), (90.0, 6.0), (6.0, 60.0), (90.0, 60.0))]
 
 
+def text_width(text, size):
+    return sum(GLYPHS.get(ch, GLYPHS[" "])["advance"] for ch in text) * size
+
+
 def draw_kicad_text(scene, node, rgb, text, cx, cz, size, thick, y, hint=(0, 1, 0)):
     """Draw a centred KiCad stroke-font label from the exported glyph map."""
+    draw_kicad_text_left(scene, node, rgb, text, cx - text_width(text, size) / 2.0, cz, size, thick, y, hint)
+
+
+def draw_kicad_text_left(scene, node, rgb, text, x, cz, size, thick, y, hint=(0, 1, 0)):
+    """Draw a left-anchored KiCad stroke-font label from the exported glyph map."""
     glyphs = GLYPHS
-    total = sum(glyphs.get(ch, glyphs[" "])["advance"] for ch in text) * size
-    cursor = -total / 2.0
+    cursor = x
     width = max(0.08, thick)
     for ch in text:
         g = glyphs.get(ch) or glyphs[" "]
         for x1, y1, x2, y2 in g["segs"]:
-            a = (cx + cursor + x1 * size, cz + y1 * size)
-            b = (cx + cursor + x2 * size, cz + y2 * size)
+            a = (cursor + x1 * size, cz + y1 * size)
+            b = (cursor + x2 * size, cz + y2 * size)
             scene.ribbon(node, rgb, a, b, width, y, hint, extend=width * 0.35)
         cursor += g["advance"] * size
 
@@ -567,6 +575,70 @@ for node, height in (("debug_female_low", 2.42), ("debug_female_high", 6.40)):
         for px in (dx - 1.27, dx + 1.27):
             scene.box(node, GOLD, px - 0.25, px + 0.25, -0.02, 0.02, dz - 0.25, dz + 0.25)
 
+# Footprint silkscreen identifier at its exact footprint location (0, 20.55 local,
+# inside the eval-board outline's lower edge).  Token meshes are shown by
+# control-dependent manifest layers; fixed field widths keep every combination
+# centred at the footprint anchor.
+ID_SIZE = 0.85
+ID_THICK = 0.14
+ID_Y = SILK_TOP_Y + 0.006
+ID_Z = CZ + 20.55
+ID_IFACE_TOKENS = {
+    "female_2x14": "F2x14", "female_2x10": "F2x10",
+    "holes_2x14": "H2x14", "holes_2x10": "H2x10",
+}
+ID_MODE_TOKENS = {"no": "N", "hole": "H", "standoff": "S"}
+ID_DEBUG_TOKENS = {"none": "N", "hole": "H", "standoff": "F"}
+ID_PREFIX = "UM982EB-CAR-"
+ID_SUFFIX = "-DBG"
+ID_SLOTS = [
+    ("fixed", "id_prefix", ID_PREFIX),
+    ("iface", "id_iface", None),
+    ("fixed", "id_sep1", "-"),
+    ("outer", "id_outer", None),
+    ("fixed", "id_sep2", "-"),
+    ("inner", "id_inner", None),
+    ("fixed", "id_sep3", "-"),
+    ("medium", "id_medium", None),
+    ("fixed", "id_suffix", ID_SUFFIX),
+    ("debug", "id_debug", None),
+]
+ID_OPTIONS = {
+    "iface": [(v, "id_iface_" + v) for v in sorted(set(ID_IFACE_TOKENS.values()))],
+    "outer": [(v, "id_outer_" + v) for v in ("N", "H", "S")],
+    "inner": [(v, "id_inner_" + v) for v in ("N", "H", "S")],
+    "medium": [(v, "id_medium_" + v) for v in ("N", "H", "S")],
+    "debug": [(v, "id_debug_" + v) for v in ("N", "H", "F")],
+}
+ID_SLOT_WIDTH = {
+    "iface": max(text_width(v, ID_SIZE) for v, _ in ID_OPTIONS["iface"]),
+    "outer": max(text_width(v, ID_SIZE) for v, _ in ID_OPTIONS["outer"]),
+    "inner": max(text_width(v, ID_SIZE) for v, _ in ID_OPTIONS["inner"]),
+    "medium": max(text_width(v, ID_SIZE) for v, _ in ID_OPTIONS["medium"]),
+    "debug": max(text_width(v, ID_SIZE) for v, _ in ID_OPTIONS["debug"]),
+}
+ID_LAYOUT = []
+_cursor = CX - 0.5 * sum(
+    (text_width(slot[2], ID_SIZE) if slot[0] == "fixed" else ID_SLOT_WIDTH[slot[0]])
+    for slot in ID_SLOTS
+)
+for _kind, _node, _fixed in ID_SLOTS:
+    if _kind == "fixed":
+        ID_LAYOUT.append((_kind, _node, _fixed, _cursor))
+        _cursor += text_width(_fixed, ID_SIZE)
+    else:
+        ID_LAYOUT.append((_kind, _node, None, _cursor))
+        _cursor += ID_SLOT_WIDTH[_kind]
+for _kind, _node, _fixed, _x0 in ID_LAYOUT:
+    if _kind == "fixed":
+        draw_kicad_text_left(scene, _node, SILK, _fixed, _x0, ID_Z, ID_SIZE, ID_THICK, ID_Y)
+    else:
+        _slot_w = ID_SLOT_WIDTH[_kind]
+        for _token, _mesh_node in ID_OPTIONS[_kind]:
+            _tok_w = text_width(_token, ID_SIZE)
+            draw_kicad_text_left(scene, _mesh_node, SILK, _token, _x0 + 0.5 * (_slot_w - _tok_w),
+                                 ID_Z, ID_SIZE, ID_THICK, ID_Y)
+
 scene.write(MODELS / "um982_carrier.glb")
 
 # ============================================================ footprint generation
@@ -680,7 +752,7 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
         '  (layer "F.Cu")',
         (f'  (descr "UM982eb carrier mount: {fname}; {interface}; holes outer={outer_mode}, inner={inner_mode}, '
          f'medium={medium_mode}; debug={debug_iface}; '
-         + ('direct-solder 2.5 mm lift with SMT standoffs ' + standoff_desc + ', J3-J9 pass-through/debug option and automatic J5/J7 antenna clearance holes'
+         + ('direct-solder 4.0 mm lift with SMT standoffs ' + standoff_desc + ', J3-J9 pass-through/debug option and automatic 6.5 mm J5/J7 antenna clearance holes'
             if low_lift
             else 'female-header 6.5 mm lift with LCSC 4.3H socket ' + female_part + ' (verify engagement), SMT standoffs ' + standoff_desc + ' and J3-J9 debug sockets')
          + '; identifier is silk-screened on F.SilkS; eval-board outline 71.08 x 45.47 mm. Origin = eval-board centre. Copy carrier-footprints/3d into your project 3d/ folder.")'),
@@ -727,7 +799,7 @@ def footprint_text(interface: str, outer_mode: str, inner_mode: str, medium_mode
                 lines.append(pad_smd("", px, py, STANDOFF_PAD, "circle", f"{key}-{gname}-{hi}"))
                 lines.append(pad_npth(px, py, STANDOFF_HOLE, f"{key}-{gname}-{hi}-peg"))
                 models_to_add.append(model(f"${{KIPRJMOD}}/3d/{stand_file}", px, py))
-    # Automatic J5/J7 clearance holes for direct-solder (2.5 mm) interfaces.
+    # Automatic 6.5 mm J5/J7 clearance holes for direct-solder (4.0 mm) interfaces.
     if low_lift:
         for hi, (x, z) in enumerate((J5_POS, J7_POS)):
             lines.append(pad_npth(lx(x), lz(z), ANTENNA_HOLE_DRILL, f"{key}-ant-{hi}"))
@@ -790,7 +862,7 @@ print("wrote carrier_outputs.json", len(outputs), "configurations")
 # ============================================================ viewer manifest
 HOLES_LOW = ["holes_2x14", "holes_2x10"]
 HOLES_HIGH = ["female_2x14", "female_2x10"]
-LOW = [0, -0.0025, 0]
+LOW = [0, -0.0040, 0]
 HIGH = [0, -0.0065, 0]
 
 
@@ -865,12 +937,35 @@ for g in ("outer", "inner", "medium"):
         layer(f"pad_{g}_standoff_high", "models/um982_carrier.glb", [f"pads_standoff_{g}"],
               when=cwhen(interface=HOLES_HIGH, **{g: "standoff"}), translation=HIGH),
         layer(f"standoff_{g}_low", "models/um982_carrier_hw.glb",
-              [f"{prefix}25_{i}" for i in range(1, 5)],
+              [f"{prefix}40_{i}" for i in range(1, 5)],
               when=cwhen(interface=HOLES_LOW, **{g: "standoff"}), translation=LOW),
         layer(f"standoff_{g}_high", "models/um982_carrier_hw.glb",
               [f"{prefix}76_{i}" for i in range(1, 5)],
               when=cwhen(interface=HOLES_HIGH, **{g: "standoff"}), translation=HIGH),
     ]
+# Footprint configuration identifier on F.SilkS at (0, 20.55) local.  Fixed
+# tokens are shared; each option token/glyph mesh is shown by control state.
+ID_FIXED_NODES = ["id_prefix", "id_sep1", "id_sep2", "id_sep3", "id_suffix"]
+layers += [
+    layer("id_fixed_low", "models/um982_carrier.glb", ID_FIXED_NODES,
+          when=cwhen(interface=HOLES_LOW), translation=LOW),
+    layer("id_fixed_high", "models/um982_carrier.glb", ID_FIXED_NODES,
+          when=cwhen(interface=HOLES_HIGH), translation=HIGH),
+]
+for _iface, _token in ID_IFACE_TOKENS.items():
+    layers.append(layer(f"id_iface_{_iface}", "models/um982_carrier.glb", [f"id_iface_{_token}"],
+                        when=cwhen(interface=_iface),
+                        translation=HIGH if _iface in HOLES_HIGH else LOW))
+for _ctrl, _code_map in (("outer", ID_MODE_TOKENS), ("inner", ID_MODE_TOKENS),
+                         ("medium", ID_MODE_TOKENS), ("debug_iface", ID_DEBUG_TOKENS)):
+    for _value, _token in _code_map.items():
+        layers.append(layer(f"id_{_ctrl}_{_value}_low", "models/um982_carrier.glb",
+                            [f"id_{_ctrl.split('_')[0]}_{_token}"],
+                            when=cwhen(interface=HOLES_LOW, **{_ctrl: _value}), translation=LOW))
+        layers.append(layer(f"id_{_ctrl}_{_value}_high", "models/um982_carrier.glb",
+                            [f"id_{_ctrl.split('_')[0]}_{_token}"],
+                            when=cwhen(interface=HOLES_HIGH, **{_ctrl: _value}), translation=HIGH))
+
 layers += [
     layer("eval_surfaces", "models/um982eb_surface.glb", when={"show_board": True}),
     layer("eval_main", "models/um982eb.glb", exclude=["J6"], when={"show_board": True}),
@@ -964,11 +1059,11 @@ def build_inspector():
     }
     entries["pads_iface_holes_2x14"] = {
         "title": "J6 direct-solder holes", "subtitle": "2\u00d714 plated through-holes", "badge": "PTH",
-        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "2.5 mm SMT standoffs"}],
+        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "4.0 mm SMT standoffs"}],
     }
     entries["pads_iface_holes_2x10"] = {
         "title": "J6 direct-solder holes", "subtitle": "2\u00d710 plated through-holes", "badge": "PTH",
-        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "2.5 mm SMT standoffs"}],
+        "fields": [{"label": "Row spacing", "value": "2.00 mm"}, {"label": "Lift", "value": "4.0 mm SMT standoffs"}],
     }
     entries["pads_iface_female_2x14"] = {
         "title": "J6 female socket pads", "subtitle": "2\u00d714 plated through-holes", "badge": "PTH",
@@ -983,8 +1078,8 @@ def build_inspector():
         "description": "Plated holes under the optional evaluation-board debug headers for direct-solder carriers.",
     }
     entries["debug_female_low"] = {
-        "title": "Debug sockets", "subtitle": "1\u00d702 female sockets \u00b7 2.5 mm lift", "badge": "LCSC",
-        "description": "Carrier-side debug sockets sized for the 2.5 mm direct-solder carrier stack.",
+        "title": "Debug sockets", "subtitle": "1\u00d702 female sockets \u00b7 4.0 mm lift", "badge": "LCSC",
+        "description": "Carrier-side debug sockets sized for the 4.0 mm direct-solder carrier stack.",
     }
     entries["debug_female_high"] = {
         "title": "Debug sockets", "subtitle": "1\u00d702 female sockets \u00b7 6.5 mm lift", "badge": "LCSC",
@@ -995,11 +1090,11 @@ def build_inspector():
         ("SI", "Inner X5\u2013X8", "6.5", "C5301796", "SMTSOM365BTR M3 standoff, 6.5 mm above board + 1.53 mm locating peg"),
         ("SM", "Medium X9\u2013X12", "6.5", "C5301796", "SMTSOM365BTR M3 standoff, 6.5 mm above board + 1.53 mm locating peg"),
     ):
-        for hkey, hval in (("25", "2.5"), ("76", "6.5")):
+        for hkey, hval in (("40", "4.0"), ("76", "6.5")):
             for i in range(1, 5):
                 key = f"{tag}{hkey}_{i}"
-                if hkey == "25":
-                    hd, pn, lcsc, desc = "2.5", "C49236535", "C49236535", "SMTSOM325BTR M3 standoff, 2.5 mm above board + 1.53 mm locating peg"
+                if hkey == "40":
+                    hd, pn, lcsc, desc = "4.0", "C5301786", "C5301786", "SMTSOM340BTR M3 standoff, 4.0 mm above board + 1.53 mm locating peg; clears the 2.79 mm bottom-side battery holder"
                 else:
                     hd, pn, lcsc, desc = "6.5", "C5301796", "C5301796", "SMTSOM365BTR M3 standoff, 6.5 mm above board + 1.53 mm locating peg"
                 entries[key] = {
@@ -1039,7 +1134,7 @@ readme = (
     "  PCB:                 {pcb_config}\n"
     "  Carrier footprint:   {carrier_config}\n"
     "  Interface:           {interface} (female interfaces lift the eval board 6.5 mm;\n"
-    "                        direct-solder interfaces lift it 2.5 mm and include J5/J7 antenna clearance holes)\n"
+    "                        direct-solder interfaces lift it 4.0 mm and include 6.5 mm J5/J7 antenna clearance holes)\n"
     "  Mounting holes:      outer={outer}; inner={inner}; medium={medium}\n"
     "  Debug ports:         {debug_iface}\n"
     "  Carrier hardware:    LCSC\n"
@@ -1048,7 +1143,7 @@ readme = (
     "    J6 2x14 male header:   C56596886 YXY-PZ2.0-2X14PIN-DIP\n"
     "    J6 2x10 male header:   C56596882 YXY-PZ2.0-2X10PIN-DIP\n"
     "    SMT standoff 6.5 mm:   C5301796 SMTSOM365BTR (M3x5.56xL6.5+1.53mm; +1.53mm locating peg into carrier)\n"
-    "    SMT standoff 2.5 mm:   C49236535 SMTSOM325BTR (M3x5.56xL2.5+1.53mm; +1.53mm locating peg into carrier)\n\n"
+    "    SMT standoff 4.0 mm:   C5301786 SMTSOM340BTR (M3x5.56xL4.0+1.53mm; +1.53mm locating peg into carrier)\n\n"
     "Files:\n"
     "  {carrier_config}.kicad_mod - configured footprint, origin at eval-board centre;\n"
     "                               footprint name and F.SilkS identifier match the carrier ID\n"
@@ -1078,7 +1173,7 @@ manifest = {
         ],
         "hints": ["Drag to orbit", "Scroll to zoom"],
         "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
-        "note_html": "The demo carrier has detailed copper pours/traces, vias, fiducials and KiCad stroke-font silkscreen. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5301796 SMTSOM365BTR (6.5 mm above board, female option, matching 4.3 mm socket + 2.0 mm male header insulation) and C49236535 SMTSOM325BTR (2.5 mm above board, direct-solder option) on 6.4 mm SMD pads with 4.22 mm NPTH locating holes for their 1.53 mm underside pegs. Female-header interfaces lift the board 6.5 mm; direct-solder interfaces lift it 2.5 mm and automatically add J5/J7 antenna clearance holes. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
+        "note_html": "The demo carrier matches the KiCad demo board: dark solder mask, real footprint silkscreen and pads, and STEP-backed 3D hardware. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5301796 SMTSOM365BTR (6.5 mm above board, female option, matching 4.3 mm socket + 2.0 mm male header insulation) and C5301786 SMTSOM340BTR (4.0 mm above board, direct-solder option, clearing the 2.79 mm battery holder) on 6.4 mm SMD pads with 4.22 mm NPTH locating holes for their 1.53 mm underside pegs. Female-header interfaces lift the board 6.5 mm; direct-solder interfaces lift it 4.0 mm and automatically add 6.5 mm J5/J7 antenna clearance holes for the bottom-side MMCX bodies and mating plugs. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
         "count_noun": "layers visible",
         "stage_badge": "UM982EB carrier configurator",
     },
@@ -1124,7 +1219,7 @@ manifest = {
          ]},
         {"id": "interface", "type": "select", "label": "J6 carrier interface", "default": "female_2x14",
          "section": "Carrier footprint", "wide": True,
-         "help": "LCSC hardware: female C22436146 (2x14) / C22373861 (2x10, 4.3H) on 6.5 mm SMT standoffs (C5301796); direct-solder uses holes plus 2.5 mm SMT standoffs (C49236535) and adds J5/J7 antenna clearance holes.",
+         "help": "LCSC hardware: female C22436146 (2x14) / C22373861 (2x10, 4.3H) on 6.5 mm SMT standoffs (C5301796); direct-solder uses holes plus 4.0 mm SMT standoffs (C5301786), clears the 2.79 mm battery holder, and adds 6.5 mm J5/J7 antenna clearance holes.",
          "options": [
              {"value": "female_2x14", "label": "2x14 female (C22436146) + SMT standoffs", "code": "F2x14"},
              {"value": "female_2x10", "label": "2x10 female (C22373861) + SMT standoffs", "code": "F2x10"},
@@ -1191,7 +1286,7 @@ manifest = {
          "message": "No J6 male pins are selected on the evaluation board, so the carrier interface has nothing to mate with."},
         {"id": "debug_low_no_clearance", "level": "warn",
          "when": {"show_board": True, "dbg_ports": True, "debug_iface": "none", "interface": ["holes_2x14", "holes_2x10"]},
-         "message": "Populated debug headers J3/J4/J8/J9 need clearance on a 2.5 mm direct-solder carrier. Add pass-through holes or use a 6.5 mm female interface."},
+         "message": "Populated debug headers J3/J4/J8/J9 need clearance on a 4.0 mm direct-solder carrier. Add pass-through holes or use a 6.5 mm female interface."},
         {"id": "debug_sockets_unmated", "level": "warn",
          "when": {"show_board": True, "dbg_ports": False, "debug_iface": "standoff"},
          "message": "Carrier debug sockets are enabled but no debug headers are selected on the evaluation board; the sockets will sit unmated."},

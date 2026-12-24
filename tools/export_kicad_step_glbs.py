@@ -11,7 +11,7 @@ Outputs (relative to the repository root):
   models/um982_header_variants.glb  2x10 centre male header overlay (J6_2x10)
   models/um982_carrier_hw.glb       LCSC SMT standoffs + 2x14/2x10 female sockets
                                     (LCSC C56596886/C56596882 male, C22436146/C22373861 female,
-                                     C5301796/C49236535 SMTSOM SMT standoffs)
+                                     C5301796/C5301786 SMTSOM SMT standoffs)
 
 The script writes temporary KiCad 8-format boards, calls ``kicad-cli pcb export
 glb``, then keeps only the named footprint nodes and packs the binary buffers
@@ -317,12 +317,13 @@ def main():
     cli = find_kicad_cli()
     paths = {k: model_path(v) for k, v in STD_MODELS.items()}
     standoff = {
-        # LCSC C49236535 SMTSOM325BTR (M3x5.56xL2.5+1.53; 2.5 mm above board + 1.53 mm peg)
+        # LCSC C5301786 SMTSOM340BTR (M3x5.56xL4+1.53; 4.0 mm above board + 1.53 mm peg)
         # and LCSC C5301796 SMTSOM365BTR (M3x5.56xL6.5+1.53; 6.5 mm above board + 1.53 mm peg).
         # The +1.53 mm locating peg goes into the 4.22 mm NPTH hole in the carrier.
+        # Direct-solder 4.0 mm lift clears the 2.79 mm-tall bottom-side BT1 battery holder.
         # Female socket stack: 4.3 mm LCSC socket + 2.0 mm male header insulation = 6.3 mm;
         # the 6.5 mm SMTSOM365BTR gives ~0.2 mm clearance.
-        "2p5": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom325btr.step"),
+        "4p0": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom340btr.step"),
         "7p6": model_path(ROOT / "carrier-footprints" / "3d" / "smt_standoff_smtsom365btr.step"),
     }
     with tempfile.TemporaryDirectory(prefix="um982-step-glb-") as td:
@@ -353,7 +354,7 @@ def main():
 
         fps = []
         for tag, pts in (("SO", OUTER), ("SI", INNER), ("SM", MEDIUM)):
-            for hkey, hs in (("25", "2p5"), ("76", "7p6")):
+            for hkey, hs in (("40", "4p0"), ("76", "7p6")):
                 for i, (wx, wz) in enumerate(pts, 1):
                     lx, ly = carrier_local(wx, wz)
                     fps.append(footprint_text(f"{tag}{hkey}_{i}", standoff[hs], lx, ly))
@@ -368,7 +369,7 @@ def main():
         src = export_board(cli, work, "carrier_hw", board_text(fps, (0.0, 0.0, 96.0, 66.0)))
         keep = {}
         for tag in ("SO", "SI", "SM"):
-            for hkey in ("25", "76"):
+            for hkey in ("40", "76"):
                 for i in range(1, 5):
                     nm = f"{tag}{hkey}_{i}"
                     keep[nm] = nm

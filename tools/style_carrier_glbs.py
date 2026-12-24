@@ -33,7 +33,7 @@ PALETTE = {
     "insulator": {"color": [0.720, 0.700, 0.580], "metal": 0.0, "rough": 0.45},
     "carrier_metal": {"color": [0.360, 0.370, 0.360], "metal": 0.55, "rough": 0.38},
 }
-STANDOFF_RE = re.compile(r"^(SO|SI|SM)(25|76)_[1-4]$")
+STANDOFF_RE = re.compile(r"^(SO|SI|SM)(40|76)_[1-4]$")
 
 
 def read_glb(path: Path):

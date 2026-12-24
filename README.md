@@ -42,7 +42,7 @@ Each board and carrier build has an identifier, shown in the configurator, used 
   - `dbg_ports`: `DBG0` or `DBG4`
   - default, and silkscreened on the evaluation board: `UM982EB-2x14-PPS00-DBG0`
 - **Carrier footprint:** `UM982EB-CAR-{interface}-{outer}-{inner}-{medium}-DBG{debug_iface}`
-  - `interface`: `F2x14`, `F2x10` (female socket + 6.5 mm standoffs), or `H2x14`, `H2x10` (direct-solder holes + 2.5 mm standoffs)
+  - `interface`: `F2x14`, `F2x10` (female socket + 6.5 mm standoffs), or `H2x14`, `H2x10` (direct-solder holes + 4.0 mm standoffs)
   - `outer`, `inner`, `medium` holes: `S` standoff, `H` NPTH hole, `N` no hole
   - `debug_iface`: `DBGN` no holes, `DBGH` pass-through holes, `DBGF` female sockets
   - default, and silkscreened on the carrier footprint: `UM982EB-CAR-F2x14-S-H-H-DBGN`
@@ -65,12 +65,12 @@ Other renders are in `images/`; `reports/` contains the schematic PDF, netlist a
 | Footprint | Mounting |
 |---|---|
 | `UM982EB-CAR-F2x14-S-H-H-DBGN` | **Default.** 6.5 mm LCSC SMT standoffs on 6.4 mm SMD pads + 4.3 mm 2×14 female socket for J6 |
-| `UM982EB-CAR-H2x14-S-H-H-DBGN` | 2.5 mm LCSC SMT standoffs + 28 plated through-holes for direct-soldering the J6 pins + 3.8 mm J5/J7 antenna clearance holes |
+| `UM982EB-CAR-H2x14-S-H-H-DBGN` | 4.0 mm LCSC SMT standoffs (clears the 2.79 mm bottom-side battery holder) + 28 plated through-holes for direct-soldering the J6 pins + 6.5 mm J5/J7 antenna clearance holes |
 | `UM982EB-CAR-STANDIN` | All 12 holes + outline/markers, no hardware (use your own standoffs) |
 | `UM982EB-CAR-HOLES-OUTER4` · `INNER4` · `MEDIUM4` | Hole groups only (NPTH Ø3.4 / Ø2.5 / Ø2.0 mm) |
 | `UM982EB-CAR-HOLES-ALL8` · `ALL12` | Combined hole sets |
 
-Carrier hardware uses cheap LCSC parts: 2×14/2×10 male headers (`C56596886` / `C56596882`), 4.3 mm female sockets (`C22436146` / `C22373861`) and SMT standoffs (`C5301796` 6.5 mm and `C49236535` 2.5 mm above board). The standoffs use a 1.53 mm locating peg in a 4.22 mm carrier hole. Full part notes are in `carrier-footprints/README.md`; component sourcing notes for the eval board are in `manufacturing/LCSC_SOURCING.md`.
+Carrier hardware uses cheap LCSC parts: 2×14/2×10 male headers (`C56596886` / `C56596882`), 4.3 mm female sockets (`C22436146` / `C22373861`) and SMT standoffs (`C5301796` 6.5 mm and `C5301786` 4.0 mm above board). The standoffs use a 1.53 mm locating peg in a 4.22 mm carrier hole. Full part notes are in `carrier-footprints/README.md`; component sourcing notes for the eval board are in `manufacturing/LCSC_SOURCING.md`.
 
 | Female header + SMT standoffs | Eval board mounted | Direct solder |
 |:---:|:---:|:---:|
