@@ -330,13 +330,17 @@ def main():
         work = Path(td)
 
         # 1) Evaluation-board optional connectors: PPS MMCX jacks + debug headers.
+        # The board's bottom-side J3/J4/J8/J9 footprints have their two 2.54 mm
+        # pads side by side along X (J3: 22.43/24.97, J4: 16.07/18.61, etc.).
+        # KiCad's PinHeader_1x02 model origin is pad 1, so anchor each header at
+        # pad 1 and rotate it -90 deg on B.Cu to put pad 2 at +2.54 mm X.
         fps = [
             footprint_text("J1", paths["mmcx"], 62.0, 4.99),
             footprint_text("J2", paths["mmcx"], 62.0, 40.51),
-            footprint_text("J3", paths["header_1x02"], 23.7, 2.44, "B.Cu", 180.0),
-            footprint_text("J4", paths["header_1x02"], 17.34, 2.44, "B.Cu", 180.0),
-            footprint_text("J8", paths["header_1x02"], 23.7, 43.06, "B.Cu", 180.0),
-            footprint_text("J9", paths["header_1x02"], 17.34, 43.06, "B.Cu", 180.0),
+            footprint_text("J3", paths["header_1x02"], 22.43, 2.44, "B.Cu", -90.0),
+            footprint_text("J4", paths["header_1x02"], 16.07, 2.44, "B.Cu", -90.0),
+            footprint_text("J8", paths["header_1x02"], 22.43, 43.06, "B.Cu", -90.0),
+            footprint_text("J9", paths["header_1x02"], 16.07, 43.06, "B.Cu", -90.0),
         ]
         src = export_board(cli, work, "eval_extras", board_text(fps, (0.0, 0.0, 71.08, 45.47)))
         prune_glb(src, MODELS / "um982eb_extras.glb",

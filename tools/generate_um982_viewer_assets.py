@@ -563,7 +563,7 @@ for dx, dz in DEBUG_PADS:
 
 # Debug-port female sockets (1x02, 2.54 mm).  Keep the compact carrier-side
 # socket bodies but colour them like the actual black-plastic KiCad sockets.
-for node, height in (("debug_female_low", 2.42), ("debug_female_high", 6.40)):
+for node, height in (("debug_female_low", 3.92), ("debug_female_high", 6.40)):
     for dx, dz in DEBUG_CONNECTORS:
         x0, x1 = dx - 2.72, dx + 2.72
         z0, z1 = dz - 1.35, dz + 1.35
@@ -1195,7 +1195,8 @@ manifest = {
         {"id": "pps_j2", "type": "checkbox", "label": "PPS1 coaxial (J2)", "default": False,
          "section": "UM982eb board", "wide": False, "true_code": "1", "false_code": "0"},
         {"id": "dbg_ports", "type": "checkbox", "label": "Debug headers (J3/J4/J8/J9)", "default": False,
-         "section": "UM982eb board", "wide": True, "true_code": "4", "false_code": "0"},
+         "section": "UM982eb board", "wide": True, "true_code": "4", "false_code": "0",
+         "help": "Automatically selects the matching carrier debug option when enabled."},
         {"id": "show_carrier", "type": "checkbox", "label": "Show carrier board", "default": True,
          "section": "Carrier footprint", "wide": True},
         {"id": "outer", "type": "select", "label": "Outer X1-X4 (3.4 mm)", "default": "standoff",
@@ -1230,7 +1231,7 @@ manifest = {
          ]},
         {"id": "debug_iface", "type": "select", "label": "Debug port carrier option", "default": "none",
          "section": "Carrier footprint", "wide": True,
-         "help": "Pass-through holes clear populated J3/J4/J8/J9 debug headers; female standoffs place 1x02 sockets on the carrier.",
+         "help": "Pass-through holes clear populated J3/J4/J8/J9 debug headers; female standoffs place 1x02 sockets on the carrier. Selecting holes or sockets auto-enables the evaluation-board debug headers.",
          "options": [
              {"value": "none", "label": "No holes", "code": "N"},
              {"value": "hole", "label": "Pass-through holes", "code": "H"},
@@ -1295,6 +1296,23 @@ manifest = {
         {"id": "debug_holes_unused", "level": "info",
          "when": {"show_board": True, "dbg_ports": False, "debug_iface": "hole"},
          "message": "Debug pass-through holes are present, but J3/J4/J8/J9 headers are not selected on the evaluation board."},
+    ],
+    "auto_select": [
+        {"id": "debug_female_adds_headers", "on": ["dbg_ports"],
+         "when": {"dbg_ports": True, "debug_iface": "none", "interface": ["female_2x14", "female_2x10"]},
+         "set": {"debug_iface": "standoff"}},
+        {"id": "debug_direct_adds_clearance_holes", "on": ["dbg_ports"],
+         "when": {"dbg_ports": True, "debug_iface": "none", "interface": ["holes_2x14", "holes_2x10"]},
+         "set": {"debug_iface": "hole"}},
+        {"id": "debug_headers_removed_clears_carrier", "on": ["dbg_ports"],
+         "when": {"dbg_ports": False, "debug_iface": ["hole", "standoff"]},
+         "set": {"debug_iface": "none"}},
+        {"id": "carrier_debug_adds_headers", "on": ["debug_iface"],
+         "when": {"dbg_ports": False, "debug_iface": ["hole", "standoff"]},
+         "set": {"dbg_ports": True}},
+        {"id": "direct_solder_interface_requires_holes", "on": ["interface", "dbg_ports", "debug_iface"],
+         "when": {"dbg_ports": True, "debug_iface": "none", "interface": ["holes_2x14", "holes_2x10"]},
+         "set": {"debug_iface": "hole"}},
     ],
     "explode": {"enabled": True, "max_mm": 6.0, "label": "Explode"},
     "inspector": INSPECTOR,

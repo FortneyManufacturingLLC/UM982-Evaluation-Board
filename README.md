@@ -30,6 +30,8 @@
 | **PPS coaxial J1 / J2:** optional MMCX jacks | **J6 interface:** 2×14 or 2×10 female socket, or direct-solder holes |
 | **Debug headers J3/J4/J8/J9:** optional 1×2 headers | **Debug ports:** no holes, pass-through holes, or female sockets |
 
+Debug headers and carrier debug ports are linked: enabling the headers auto-selects carrier female sockets for a female interface or pass-through holes for direct-solder, and selecting a carrier debug option auto-enables the headers.
+
 The demo carrier has detailed copper, silkscreen, standoffs and headers. The evaluation board itself is a reference reconstruction; its components and BOM are not modified for cost.
 
 ## Configuration identifiers

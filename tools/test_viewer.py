@@ -126,6 +126,27 @@ def main():
             page.get_by_role("button", name="Full eval + female header").click()
             page.wait_for_timeout(180)
 
+            # Linked debug options: auto-select headers and the matching carrier debug option.
+            set_control(page, "dbg_ports", True)
+            st = state(page)["controls"]
+            check(st["dbg_ports"] and st["debug_iface"] == "standoff",
+                  "debug headers auto-select carrier sockets for a female interface")
+            set_control(page, "interface", "holes_2x14")
+            set_control(page, "debug_iface", "none")
+            st = state(page)["controls"]
+            check(st["debug_iface"] == "hole",
+                  "direct-solder debug headers auto-select pass-through holes")
+            set_control(page, "dbg_ports", False)
+            st = state(page)["controls"]
+            check(not st["dbg_ports"] and st["debug_iface"] == "none",
+                  "removing debug headers clears the carrier debug option")
+            set_control(page, "debug_iface", "hole")
+            st = state(page)["controls"]
+            check(st["dbg_ports"] and st["debug_iface"] == "hole",
+                  "selecting carrier debug holes auto-enables evaluation-board debug headers")
+            page.get_by_role("button", name="Full eval + female header").click()
+            page.wait_for_timeout(150)
+
             # Canvas toggles.
             page.get_by_role("switch", name="Eval board", exact=True).click()
             page.wait_for_timeout(150)
