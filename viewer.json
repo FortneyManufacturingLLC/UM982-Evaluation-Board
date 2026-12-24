@@ -48,6 +48,7 @@
       "type": "select",
       "label": "J6 male pins",
       "default": "2x14",
+      "wide": true,
       "section": "UM982eb board",
       "options": [
         {

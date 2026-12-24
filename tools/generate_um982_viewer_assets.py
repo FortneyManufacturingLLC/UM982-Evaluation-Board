@@ -1021,7 +1021,7 @@ manifest = {
     "controls": [
         {"id": "show_board", "type": "checkbox", "label": "Show UM982eb evaluation board", "default": True,
          "section": "UM982eb board", "wide": True},
-        {"id": "j6_pins", "type": "select", "label": "J6 male pins", "default": "2x14",
+        {"id": "j6_pins", "type": "select", "label": "J6 male pins", "default": "2x14", "wide": True,
          "section": "UM982eb board",
          "options": [
              {"value": "2x14", "label": "Full 2x14 male pins", "code": "2x14"},
