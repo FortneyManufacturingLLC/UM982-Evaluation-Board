@@ -1130,6 +1130,7 @@ def build_inspector():
 INSPECTOR = build_inspector()
 
 readme = (
+    "AgOpenNexus\n"
     "UM982EB carrier footprint - Fortney Manufacturing LLC\n"
     "License: CERN-OHL-S-2.0 (hardware/CAD)\n\n"
     "Configurations:\n"
@@ -1163,8 +1164,8 @@ readme = (
 manifest = {
     "schema": "fortney.hardware-viewer/v1",
     "page": {
-        "title": "UM982EB Carrier Configurator | FortneyMFG",
-        "eyebrow": ["Open hardware", "KiCad 9", "CERN-OHL-S-2.0"],
+        "title": "UM982EB Carrier Configurator | AgOpenNexus",
+        "eyebrow": ["AgOpenNexus", "Open hardware", "KiCad 9", "CERN-OHL-S-2.0"],
         "kicker": "UM982EB / CARRIER",
         "heading_html": "Carrier <span>configurator</span>",
         "lead_html": "Configure the UM982eb evaluation board (reference reconstruction; its BOM is not cost-reduced), its J6 header, optional PPS and debug connectors, antenna clearance, carrier mounting holes and carrier interface. The carrier uses cheap LCSC hardware: YXY 2x14/2x10 male headers, HC-PM200 4.3H female sockets and YIYUAN SMTSOM SMT standoffs.",
@@ -1174,8 +1175,8 @@ manifest = {
             {"label": "Status", "value": "reconstruction"},
         ],
         "hints": ["Drag to orbit", "Scroll to zoom"],
-        "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
-        "note_html": "The demo carrier matches the KiCad demo board: dark solder mask, real footprint silkscreen and pads, and STEP-backed 3D hardware. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5301796 SMTSOM365BTR (6.5 mm above board, female option, matching 4.3 mm socket + 2.0 mm male header insulation) and C5301786 SMTSOM340BTR (4.0 mm above board, direct-solder option, clearing the 2.79 mm battery holder) on 6.4 mm SMD pads with 4.22 mm NPTH locating holes for their 1.53 mm underside pegs. Female-header interfaces lift the board 6.5 mm; direct-solder interfaces lift it 4.0 mm and automatically add 6.5 mm J5/J7 antenna clearance holes for the bottom-side MMCX bodies and mating plugs. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.",
+        "mark_html": "AgOpenNexus <span class=\"sep\">/</span> Open hardware",
+        "note_html": "The demo carrier matches the KiCad demo board: dark solder mask, real footprint silkscreen and pads, and STEP-backed 3D hardware. The evaluation board is a reference reconstruction of the Unicore UM982eb; its components and BOM are notes only and are not modified for cost. Cheap LCSC carrier hardware: J6 male pins C56596886 (2x14) / C56596882 (2x10); carrier female sockets C22436146 (2x14) / C22373861 (2x10, 4.3 mm high); SMT standoffs C5301796 SMTSOM365BTR (6.5 mm above board, female option, matching 4.3 mm socket + 2.0 mm male header insulation) and C5301786 SMTSOM340BTR (4.0 mm above board, direct-solder option, clearing the 2.79 mm battery holder) on 6.4 mm SMD pads with 4.22 mm NPTH locating holes for their 1.53 mm underside pegs. Female-header interfaces lift the board 6.5 mm; direct-solder interfaces lift it 4.0 mm and automatically add 6.5 mm J5/J7 antenna clearance holes for the bottom-side MMCX bodies and mating plugs. Verify LCSC header heights, standoff pads and 3D model dimensions against physical parts before fabrication.<footer style=\"margin-top:1rem;font-size:.85em\">Supported by <a href=\"https://fortneymfg.com\">FortneyMFG</a></footer>",
         "count_noun": "layers visible",
         "stage_badge": "UM982EB carrier configurator",
     },
@@ -1340,6 +1341,11 @@ manifest = {
     ],
     "camera": {"fov": 32, "default_view": "iso", "padding": 1.16, "zoom_min_m": 0.02, "zoom_max_m": 2.0},
     "build": {"outputs": ["docs/index.html"]},
+    "brand": {
+        "wordmark": "docs/assets/agopennexus-wordmark.svg",
+        "favicon": "docs/assets/agopennexus-favicon.svg",
+        "wordmark_width": 250,
+    },
 }
 (ROOT / "viewer.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                      encoding="utf-8", newline="\n")
