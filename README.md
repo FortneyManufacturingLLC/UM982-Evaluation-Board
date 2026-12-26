@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<h2 align="center">AgOpenNexus</h2>
 <h1 align="center">UM982eb Evaluation Board</h1>
 
 <p align="center">
   <strong>Unofficial KiCad reconstruction of the Unicore UM982eb RTK GNSS evaluation board</strong><br>
-  <a href="https://fortneymanufacturingllc.github.io/UM982-Evaluation-Board/"><strong>Open the interactive 3D configurator &rarr;</strong></a>
+  <a href="https://nexuscommons.github.io/UM982-Evaluation-Board/"><strong>Open the interactive 3D configurator &rarr;</strong></a>
   &nbsp;·&nbsp; <a href="#carrier-footprints">Carrier footprints</a>
   &nbsp;·&nbsp; <a href="kicad/um982eb.kicad_pro">KiCad project</a>
 </p>
@@ -20,7 +21,7 @@
 
 ## Interactive viewer
 
-[![UM982eb carrier configurator](images/interactive-viewer.png)](https://fortneymanufacturingllc.github.io/UM982-Evaluation-Board/)
+[![UM982eb carrier configurator](images/interactive-viewer.png)](https://nexuscommons.github.io/UM982-Evaluation-Board/)
 
 `docs/index.html` is a self-contained WebGL configurator built with the shared [`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer) engine. It shows the evaluation board on a 96 × 66 mm demo carrier and exports configured carrier footprints and 3D models.
 
@@ -144,3 +145,5 @@ Copyright (c) 2026 Fortney Manufacturing LLC. See `NOTICE`, `THIRD_PARTY_NOTICES
 This is an unofficial reconstruction based on Unicore's published reference design. The licenses above cover Fortney Manufacturing LLC's original reconstruction work only; they do not grant rights to Unicore's design, documentation or trademarks. No alternative commercial license is currently offered — see `COMMERCIAL_LICENSING.md`. See the company policy at https://github.com/FortneyManufacturingLLC/governance#readme.
 
 This repository is not affiliated with or endorsed by Unicore Communications. Unicore, UM982 and UM982eb are trademarks of Unicore Communications, Inc. Official Unicore manuals are not redistributed here.
+
+<sub>Supported by <a href="https://fortneymfg.com">FortneyMFG</a>.</sub>

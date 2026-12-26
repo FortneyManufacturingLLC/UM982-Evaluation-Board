@@ -22,6 +22,7 @@ on:
       - 'tools/generate_um982_viewer_assets.py'
       - 'tools/check_um982_alignment.py'
       - 'tools/test_viewer.py'
+      - 'tests/test_viewer_manifest.py'
       - 'tools/capture_viewer_snapshots.py'
       - 'tests/viewer-baselines/**'
       - '.github/workflows/render-images.yml'
@@ -85,6 +86,7 @@ jobs:
           python3 tools/export_kicad_step_glbs.py
           python3 tools/style_carrier_glbs.py
           python3 tools/generate_um982_viewer_assets.py
+          python3 -m unittest discover -s tests -p test_viewer_manifest.py -v
           # Build the self-contained interactive viewer.
           python3 .hardware-viewer/tools/build_viewer.py viewer.json
           # README PCB renders from KiCad 9's raytracer at the viewer's 3/4 angles.
